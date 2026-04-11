@@ -3,20 +3,37 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EduAI Academic Assistant API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: students
+    description: Student operations
+  - name: faculty
+    description: Faculty operations
+  - name: admin
+    description: Admin operations
+  - name: chat
+    description: AI chatbot
+  - name: summarizer
+    description: AI summarizer
+  - name: courses
+    description: Course listings
+  - name: academic
+    description: Academic guidance
+  - name: career
+    description: Career guidance
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +41,424 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with role-based auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user from session
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students (admin only)
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [admin, students]
+      summary: Add a student (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get a student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteStudent
+      tags: [admin, students]
+      summary: Remove a student (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /students/{id}/profile:
+    patch:
+      operationId: updateStudentProfile
+      tags: [students]
+      summary: Update student profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStudentBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}/stats:
+    get:
+      operationId: getStudentStats
+      tags: [students]
+      summary: Get student dashboard stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentStats"
+
+  /faculty:
+    get:
+      operationId: listFaculty
+      tags: [faculty]
+      summary: List all faculty (admin only)
+      responses:
+        "200":
+          description: List of faculty
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Faculty"
+    post:
+      operationId: createFaculty
+      tags: [admin, faculty]
+      summary: Add a faculty member (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFacultyBody"
+      responses:
+        "201":
+          description: Faculty created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Faculty"
+
+  /faculty/{id}:
+    get:
+      operationId: getFaculty
+      tags: [faculty]
+      summary: Get a faculty member by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Faculty found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Faculty"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteFaculty
+      tags: [admin, faculty]
+      summary: Remove a faculty member (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /faculty/{id}/timetable:
+    get:
+      operationId: getFacultyTimetable
+      tags: [faculty]
+      summary: Get faculty timetable for today
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Today's timetable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FacultyTimetable"
+
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List courses, optionally filtered by department
+      parameters:
+        - name: department
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a chat message to the AI assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /chat/history/{studentId}:
+    get:
+      operationId: getChatHistory
+      tags: [chat]
+      summary: Get chat history for a student
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Chat history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    delete:
+      operationId: clearChatHistory
+      tags: [chat]
+      summary: Clear chat history for a student
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Cleared
+
+  /summarize:
+    post:
+      operationId: summarizeText
+      tags: [summarizer]
+      summary: Summarize text content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SummarizeBody"
+      responses:
+        "200":
+          description: Summary result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SummarizeResponse"
+
+  /academic/guidance:
+    post:
+      operationId: getAcademicGuidance
+      tags: [academic]
+      summary: Get personalized academic guidance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcademicGuidanceBody"
+      responses:
+        "200":
+          description: Academic guidance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcademicGuidanceResponse"
+
+  /career/guidance:
+    post:
+      operationId: getCareerGuidance
+      tags: [career]
+      summary: Get AI-powered career guidance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CareerGuidanceBody"
+      responses:
+        "200":
+          description: Career guidance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareerGuidanceResponse"
+
+  /admin/users:
+    get:
+      operationId: getAllUsers
+      tags: [admin]
+      summary: Get all users (admin only)
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AllUsersResponse"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get system-wide stats for admin dashboard
+      responses:
+        "200":
+          description: Admin statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +469,576 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    LoginBody:
+      type: object
+      properties:
+        emailUserId:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [student, faculty, admin]
+      required:
+        - emailUserId
+        - password
+        - role
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        role:
+          type: string
+        userId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+      required:
+        - token
+        - role
+        - userId
+        - name
+        - email
+
+    CurrentUser:
+      type: object
+      properties:
+        userId:
+          type: integer
+        role:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+      required:
+        - userId
+        - role
+        - name
+        - email
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        regNo:
+          type: string
+        name:
+          type: string
+        emailUserId:
+          type: string
+        cgpa:
+          type: number
+        attendance:
+          type: integer
+        department:
+          type: string
+        courses:
+          type: array
+          items:
+            type: string
+        careerInterests:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - regNo
+        - name
+        - emailUserId
+        - cgpa
+        - attendance
+        - department
+        - courses
+        - careerInterests
+        - createdAt
+
+    CreateStudentBody:
+      type: object
+      properties:
+        regNo:
+          type: string
+        name:
+          type: string
+        emailUserId:
+          type: string
+        password:
+          type: string
+        cgpa:
+          type: number
+        attendance:
+          type: integer
+        department:
+          type: string
+        courses:
+          type: array
+          items:
+            type: string
+        careerInterests:
+          type: array
+          items:
+            type: string
+      required:
+        - regNo
+        - name
+        - emailUserId
+        - password
+        - cgpa
+        - attendance
+        - department
+
+    UpdateStudentBody:
+      type: object
+      properties:
+        cgpa:
+          type: number
+        attendance:
+          type: integer
+        courses:
+          type: array
+          items:
+            type: string
+        careerInterests:
+          type: array
+          items:
+            type: string
+
+    StudentStats:
+      type: object
+      properties:
+        cgpa:
+          type: number
+        attendance:
+          type: integer
+        department:
+          type: string
+        totalCourses:
+          type: integer
+        chatCount:
+          type: integer
+        attendanceStatus:
+          type: string
+        cgpaStatus:
+          type: string
+      required:
+        - cgpa
+        - attendance
+        - department
+        - totalCourses
+        - chatCount
+        - attendanceStatus
+        - cgpaStatus
+
+    Faculty:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        emailUserId:
+          type: string
+        designation:
+          type: string
+        department:
+          type: string
+        classMon:
+          type: integer
+        classTue:
+          type: integer
+        classWed:
+          type: integer
+        classThu:
+          type: integer
+        classFri:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - emailUserId
+        - designation
+        - department
+        - classMon
+        - classTue
+        - classWed
+        - classThu
+        - classFri
+        - createdAt
+
+    CreateFacultyBody:
+      type: object
+      properties:
+        name:
+          type: string
+        emailUserId:
+          type: string
+        password:
+          type: string
+        designation:
+          type: string
+        department:
+          type: string
+        classMon:
+          type: integer
+        classTue:
+          type: integer
+        classWed:
+          type: integer
+        classThu:
+          type: integer
+        classFri:
+          type: integer
+      required:
+        - name
+        - emailUserId
+        - password
+        - designation
+        - department
+
+    FacultyTimetable:
+      type: object
+      properties:
+        day:
+          type: string
+        classCount:
+          type: integer
+        classes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassSlot"
+      required:
+        - day
+        - classCount
+        - classes
+
+    ClassSlot:
+      type: object
+      properties:
+        time:
+          type: string
+        subject:
+          type: string
+        room:
+          type: string
+      required:
+        - time
+        - subject
+        - room
+
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        department:
+          type: string
+        credits:
+          type: integer
+        description:
+          type: string
+      required:
+        - id
+        - name
+        - code
+        - department
+        - credits
+        - description
+
+    ChatMessageBody:
+      type: object
+      properties:
+        message:
+          type: string
+        studentId:
+          type: ["integer", "null"]
+        context:
+          type: string
+      required:
+        - message
+
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        messageId:
+          type: integer
+      required:
+        - reply
+        - messageId
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - studentId
+        - role
+        - content
+        - createdAt
+
+    SummarizeBody:
+      type: object
+      properties:
+        text:
+          type: string
+        title:
+          type: string
+      required:
+        - text
+
+    SummarizeResponse:
+      type: object
+      properties:
+        summary:
+          type: string
+        keyPoints:
+          type: array
+          items:
+            type: string
+        originalWordCount:
+          type: integer
+        summaryWordCount:
+          type: integer
+        reductionPercent:
+          type: integer
+      required:
+        - summary
+        - keyPoints
+        - originalWordCount
+        - summaryWordCount
+        - reductionPercent
+
+    AcademicGuidanceBody:
+      type: object
+      properties:
+        cgpa:
+          type: number
+        attendance:
+          type: integer
+        department:
+          type: string
+        concerns:
+          type: string
+      required:
+        - cgpa
+        - attendance
+        - department
+
+    AcademicGuidanceResponse:
+      type: object
+      properties:
+        timetable:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudySlot"
+        examStrategy:
+          type: string
+        improvementTips:
+          type: array
+          items:
+            type: string
+        overallAdvice:
+          type: string
+      required:
+        - timetable
+        - examStrategy
+        - improvementTips
+        - overallAdvice
+
+    StudySlot:
+      type: object
+      properties:
+        day:
+          type: string
+        time:
+          type: string
+        subject:
+          type: string
+        activity:
+          type: string
+      required:
+        - day
+        - time
+        - subject
+        - activity
+
+    CareerGuidanceBody:
+      type: object
+      properties:
+        cgpa:
+          type: number
+        department:
+          type: string
+        interests:
+          type: array
+          items:
+            type: string
+        skills:
+          type: string
+      required:
+        - cgpa
+        - department
+
+    CareerGuidanceResponse:
+      type: object
+      properties:
+        careerPaths:
+          type: array
+          items:
+            $ref: "#/components/schemas/CareerPath"
+        skillsToLearn:
+          type: array
+          items:
+            type: string
+        certifications:
+          type: array
+          items:
+            type: string
+        resumeTips:
+          type: array
+          items:
+            type: string
+        overallAdvice:
+          type: string
+      required:
+        - careerPaths
+        - skillsToLearn
+        - certifications
+        - resumeTips
+        - overallAdvice
+
+    CareerPath:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        avgSalary:
+          type: string
+        growthRate:
+          type: string
+      required:
+        - title
+        - description
+        - avgSalary
+        - growthRate
+
+    AllUsersResponse:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/Student"
+        faculty:
+          type: array
+          items:
+            $ref: "#/components/schemas/Faculty"
+        admins:
+          type: array
+          items:
+            $ref: "#/components/schemas/Admin"
+      required:
+        - students
+        - faculty
+        - admins
+
+    Admin:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        emailUserId:
+          type: string
+        role:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - emailUserId
+        - role
+        - createdAt
+
+    AdminStats:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalFaculty:
+          type: integer
+        totalAdmins:
+          type: integer
+        departmentBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/DepartmentCount"
+        avgCgpa:
+          type: number
+        avgAttendance:
+          type: number
+      required:
+        - totalStudents
+        - totalFaculty
+        - totalAdmins
+        - departmentBreakdown
+        - avgCgpa
+        - avgAttendance
+
+    DepartmentCount:
+      type: object
+      properties:
+        department:
+          type: string
+        count:
+          type: integer
+      required:
+        - department
+        - count

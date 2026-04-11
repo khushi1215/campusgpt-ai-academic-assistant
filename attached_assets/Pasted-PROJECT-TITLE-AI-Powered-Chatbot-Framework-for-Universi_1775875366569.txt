@@ -1,0 +1,493 @@
+PROJECT TITLE
+AI-Powered Chatbot Framework for University Students’ Support
+
+PROJECT GOAL
+Create a fully working full-stack AI-powered academic assistant web application with luxury student aesthetic UI, dark/light mode, and real working AI tools.
+The application must implement the architecture described in the research paper:
+•	UI Layer 
+•	Backend API Layer 
+•	NLP Processing Layer 
+•	Database Layer 
+•	Cloud AI integration 
+The system must provide real-time AI-based academic assistance including chatbot, summarization, and personalized academic guidance. 
+
+TECH STACK
+Build using:
+Frontend:
+•	HTML 
+•	TailwindCSS 
+•	JavaScript 
+•	Alpine.js 
+•	Glassmorphism luxury student UI 
+•	Dark/Light toggle 
+Backend:
+•	Python Flask 
+•	REST API architecture 
+•	JWT authentication 
+AI Integration:
+•	OpenAI API (chatbot) 
+•	HuggingFace transformers (backup summarizer) 
+•	Langchain optional 
+Database:
+•	MongoDB 
+•	PyMongo ORM 
+Deployment:
+•	Replit environment ready 
+
+UI DESIGN REQUIREMENTS
+Create modern luxury student aesthetic UI:
+•	Soft glassmorphism cards 
+•	pastel + neutral colors 
+•	elegant typography 
+•	minimal but premium layout 
+•	dark/light toggle 
+•	sidebar navigation 
+•	animated transitions 
+•	responsive design 
+Color theme:
+Light:
+•	cream 
+•	soft beige 
+•	pastel purple 
+•	soft blue 
+Dark:
+•	dark navy 
+•	matte black 
+•	soft neon accents 
+Font:
+•	Inter 
+•	Poppins 
+Dashboard should feel like:
+"Notion + Apple + modern university portal"
+
+USER ROLES
+3 roles:
+1.	Student 
+2.	Faculty 
+3.	Admin 
+Role-based login must restrict access to pages.
+
+DATABASE SCHEMA
+Use EXACT schema from excel screenshots.
+Do not remove or rename columns.
+You may add extra columns if needed.
+
+STUDENT COLLECTION
+students
+
+reg_no
+name
+email_userid
+cgpa
+attendance
+department
+password
+courses
+chat_history
+career_interests
+created_at
+Sample records (use these exact values):
+12219000
+Khushi Rajiv Shukla
+khushi.shukla@lpu.in
+7
+51
+Computer Science & Engineering
+khushi12219000
+12213512
+Mohit Ningania
+mohit.12213512@lpu.in
+6.66
+50
+Computer Science & Engineering
+mohit12213512
+12215258
+Anuja Sharma
+anuja.12215258@lpu.in
+6.81
+55
+Computer Science & Engineering
+anuja12215258
+12205749
+Mukul Sharma
+mukul.sharma@lpu.in
+6.92
+57
+Computer Science & Engineering
+mukul12205749
+12205589
+Subham
+subham.12205589@lpu.in
+7
+69
+Computer Science & Engineering
+subham12205589
+12218446
+Ram Chandra Pal
+ramchandra@lpu.in
+7.21
+78
+Computer Science & Engineering
+ramchandra12218446
+12203063
+Raushan Singh
+raushan.singh@lpu.in
+6.7
+65
+Computer Science & Engineering
+raushan12203063
+12207974
+Neha Bhandari
+bhandarineha@lpu.in
+6.54
+90
+Electronics & Communication Engineering
+neha12207974
+12211481
+Chiranjeev
+Chiranjeev@lpu.in
+6.51
+82
+Electronics & Communication Engineering
+chiranjeev12211481
+
+
+## FACULTY COLLECTION
+faculty
+name
+email_userid
+designation
+department
+password
+class_monday
+class_tuesday
+class_wednesday
+class_thursday
+class_friday
+
+Sample:
+
+Dr Om Prakash Yadav
+om.26121@lpu.co.in
+Associate Professor
+Computer Science & Engineering
+omprakash26121
+
+Monday 4
+Tuesday 3
+Wednesday 3
+Thursday 2
+Friday 3
+
+
+## ADMIN COLLECTION
+admin
+name
+email_userid
+password
+role
+
+Sample:
+
+Khushi
+kshukla1215@gmail.com
+khushi1215
+
+
+# LOGIN SYSTEM
+
+Login page:
+
+Fields:
+- Email/UserId
+- Password
+- Role dropdown:
+   student
+   faculty
+   admin
+
+Authentication logic:
+
+match:
+email_userid
+password
+
+If match found in collection:
+redirect to dashboard
+
+Else:
+show error message.
+
+Use JWT session tokens.
+
+
+# APPLICATION PAGES
+
+## Landing page
+- hero section
+- animated gradient background
+- features cards
+- login button
+
+## Dashboard layout
+
+Sidebar:
+
+Dashboard
+AI Chatbot
+AI Summarizer
+Courses
+Academic Assistant
+Career Guidance
+Profile
+Logout
+
+
+# STUDENT FEATURES
+
+Student dashboard must include:
+
+## 1 AI CHATBOT
+Working chatbot using OpenAI API.
+
+Capabilities:
+- academic queries
+- attendance questions
+- study planning
+- exam preparation
+- university info
+
+Chat UI:
+chat bubbles
+typing animation
+save chat history
+
+
+## 2 AI SUMMARIZER
+
+Upload:
+pdf
+docx
+txt
+
+Use NLP summarization.
+
+Display:
+key points
+bullet summary
+word reduction %
+
+
+## 3 COURSES LIST
+
+Show courses based on department.
+
+Example:
+
+Computer Science:
+DSA
+DBMS
+Operating Systems
+AI
+Computer Networks
+Software Engineering
+
+Electronics:
+Digital Electronics
+Signals
+VLSI
+Microprocessors
+
+
+## 4 ACADEMIC ASSISTANT
+
+AI generates:
+
+study timetable
+exam strategy
+subject wise improvement tips
+
+Inputs:
+cgpa
+attendance
+department
+
+
+## 5 CAREER GUIDANCE HELPER
+
+AI suggests:
+career paths
+skills to learn
+certifications
+resume tips
+
+Example output:
+
+Software engineer
+Data scientist
+Cloud engineer
+ML engineer
+
+
+# FACULTY FEATURES
+
+Faculty dashboard:
+
+## AI chatbot
+## AI summarizer
+
+## COURSE LIST
+based on department
+
+## TODAY TIMETABLE
+
+Show classes dynamically:
+
+use system date
+map weekday
+
+Example:
+
+Monday:
+4 classes
+
+Tuesday:
+3 classes
+
+
+# ADMIN FEATURES
+
+Admin dashboard:
+
+Add student
+Remove student
+
+Add faculty
+Remove faculty
+
+View all users
+
+Edit department
+
+Search functionality
+
+
+# BACKEND API STRUCTURE
+
+routes:
+
+POST /login
+
+GET /student/dashboard
+
+GET /faculty/dashboard
+
+POST /chat
+
+POST /summarize
+
+GET /courses/<department>
+
+POST /admin/add_student
+
+POST /admin/add_faculty
+
+DELETE /admin/delete_user
+
+
+# AI IMPLEMENTATION
+
+chatbot:
+
+OpenAI GPT API
+
+prompt template:
+
+You are an academic assistant helping university students.
+Provide accurate academic guidance.
+
+
+summarizer:
+
+use transformers pipeline:
+
+facebook/bart-large-cnn
+
+or OpenAI summarize.
+
+
+# FILE STRUCTURE
+
+app.py
+
+templates
+
+layout.html
+
+dashboard.html
+
+chat.html
+
+summarizer.html
+
+courses.html
+
+career.html
+
+admin.html
+
+login.html
+
+static
+
+css
+js
+
+database.py
+
+ai_tools.py
+
+auth.py
+
+
+# UI COMPONENTS
+
+navbar
+sidebar
+card components
+chat UI
+file upload UI
+tables
+forms
+dark/light toggle
+
+
+# SECURITY
+
+password hashing
+JWT authentication
+role-based access
+
+HTTPS ready structure
+
+
+# OUTPUT REQUIREMENT
+
+Generate:
+
+complete code
+folder structure
+requirements.txt
+instructions to run on Replit
+
+
+# FINAL RESULT
+
+Working AI academic assistant web app with:
+
+real chatbot
+real summarizer
+role based login
+MongoDB database
+dark light UI
+student luxury design
