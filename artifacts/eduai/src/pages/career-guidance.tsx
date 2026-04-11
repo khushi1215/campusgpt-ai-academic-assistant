@@ -41,13 +41,13 @@ export default function CareerGuidance() {
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-10">
-      <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between bg-primary/10 rounded-3xl p-8 border border-primary/20">
+      <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between bg-gradient-to-r from-purple-100 via-indigo-100 to-purple-200 dark:from-purple-900 dark:via-indigo-900 dark:to-purple-800 rounded-3xl p-8 border border-purple-200 dark:border-purple-700 backdrop-blur-sm shadow-sm">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-primary-foreground mb-2">AI Career Navigator</h1>
-          <p className="text-primary-foreground/80 max-w-xl">Discover career paths, Indian salary ranges (in LPA), and skills tailored to your major and interests.</p>
+          <h1 className="text-3xl font-heading font-bold text-indigo-900 dark:text-white mb-2">AI Career Navigator</h1>
+          <p className="text-gray-700 dark:text-gray-300 max-w-xl">Discover career paths, Indian salary ranges (in LPA), and skills tailored to your major and interests.</p>
         </div>
-        <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center shadow-inner">
-          <Briefcase className="h-10 w-10 text-primary" />
+        <div className="w-24 h-24 bg-white dark:bg-white/10 rounded-full flex items-center justify-center shadow-inner flex-shrink-0">
+          <Briefcase className="h-10 w-10 text-indigo-600 dark:text-primary" />
         </div>
       </div>
 
