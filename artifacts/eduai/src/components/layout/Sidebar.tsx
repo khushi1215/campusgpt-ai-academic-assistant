@@ -57,9 +57,12 @@ export function AppSidebar({ role }: { role: string }) {
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2 px-2">
           <div className="h-8 w-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold">
-            E
+            C
           </div>
-          <span className="font-heading font-semibold text-lg tracking-tight">EduAI</span>
+          <div>
+            <span className="font-heading font-semibold text-lg tracking-tight">CampusGPT</span>
+            <p className="text-[10px] text-muted-foreground leading-none">AI Academic Assistant</p>
+          </div>
         </div>
       </SidebarHeader>
       <SidebarContent className="px-2">

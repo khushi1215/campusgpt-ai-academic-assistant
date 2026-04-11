@@ -11,9 +11,9 @@ export default function Landing() {
       <nav className="relative z-10 flex items-center justify-between p-6 lg:px-12">
         <div className="flex items-center gap-2">
           <div className="h-10 w-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold text-xl">
-            E
+            C
           </div>
-          <span className="font-heading font-semibold text-2xl tracking-tight">EduAI</span>
+          <span className="font-heading font-semibold text-2xl tracking-tight">CampusGPT</span>
         </div>
         <Link href="/login">
           <Button variant="secondary" className="rounded-full px-6 glass-card border-none hover:bg-white/50 dark:hover:bg-black/50 transition-all">
@@ -48,7 +48,7 @@ export default function Landing() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="text-xl text-muted-foreground max-w-2xl mb-10"
         >
-          EduAI combines beautiful design with powerful AI to help you summarize notes, plan your career, and manage your courses seamlessly.
+          CampusGPT combines beautiful design with powerful AI to help you summarize notes, plan your career, and manage your courses seamlessly.
         </motion.p>
 
         <motion.div 
@@ -92,6 +92,15 @@ export default function Landing() {
             <p className="text-muted-foreground">Get personalized academic advice and career pathways tailored to your unique interests.</p>
           </div>
         </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 1 }}
+          className="mt-20 text-sm text-muted-foreground"
+        >
+          © 2026 CampusGPT. AI-powered university assistant.
+        </motion.p>
       </main>
     </div>
   );

@@ -1,0 +1,338 @@
+Fix the existing project EduAI so that all AI tools are fully functional and not placeholders.
+Currently:
+•	"AI Chat" and "AI Assistant" UI is present but not responding 
+•	Career salary values show in USD instead of INR 
+•	Some AI tools return static text 
+•	Backend endpoints may not be connected 
+Implement the following corrections.
+
+1. CONNECT AI CHATBOT TO BACKEND
+Create working conversational AI using OpenAI API.
+Create file:
+ai_tools.py
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+def academic_chatbot(user_message, user_role="student"):
+    
+    system_prompt = f"""
+    You are EduAI, an AI academic assistant for university students and faculty.
+
+    Capabilities:
+    - answer academic questions
+    - explain concepts simply
+    - help with assignments
+    - give exam preparation strategies
+    - give timetable help
+    - career guidance
+    - provide structured bullet responses
+    - be concise but helpful
+
+    Role of user: {user_role}
+    """
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_message}
+        ]
+    )
+
+    return response.choices[0].message.content
+
+2. CONNECT CHAT API ROUTE
+Update app.py:
+from ai_tools import academic_chatbot
+
+@app.route("/api/chat", methods=["POST"])
+def chat():
+
+    data = request.json
+    message = data.get("message")
+    role = data.get("role")
+
+    reply = academic_chatbot(message, role)
+
+    return jsonify({
+        "reply": reply
+    })
+
+3. CONNECT FRONTEND CHAT UI
+Update chat.js
+async function sendMessage() {
+
+    const input = document.getElementById("chatInput")
+    const message = input.value
+
+    appendUserMessage(message)
+
+    const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: message,
+            role: userRole
+        })
+    })
+
+    const data = await res.json()
+
+    appendBotMessage(data.reply)
+
+    input.value = ""
+}
+
+4. MAKE AI ASSISTANT WORK
+AI Assistant should give structured academic help.
+Add route:
+@app.route("/api/academic-assistant", methods=["POST"])
+def academic_assistant():
+
+    data = request.json
+
+    cgpa = data.get("cgpa")
+    attendance = data.get("attendance")
+    department = data.get("department")
+
+    prompt = f"""
+    Student Details:
+    CGPA: {cgpa}
+    Attendance: {attendance}
+    Department: {department}
+
+    Provide:
+    1. Study strategy
+    2. Weak area improvement plan
+    3. Weekly study schedule
+    4. Exam preparation tips
+    """
+
+    result = academic_chatbot(prompt)
+
+    return jsonify({"result": result})
+
+5. FIX AI SUMMARIZER
+Install transformers:
+requirements.txt
+transformers
+torch
+summarizer function:
+from transformers import pipeline
+
+summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
+
+def summarize_text(text):
+
+    summary = summarizer(
+        text,
+        max_length=150,
+        min_length=40,
+        do_sample=False
+    )
+
+    return summary[0]["summary_text"]
+route:
+@app.route("/api/summarize", methods=["POST"])
+def summarize():
+
+    text = request.json.get("text")
+
+    result = summarize_text(text)
+
+    return jsonify({
+        "summary": result
+    })
+
+6. CONVERT SALARY FROM USD TO INR
+Replace all salary values.
+Use:
+1 USD = 83 INR
+Update career data.
+career_data.py
+career_paths = [
+
+{
+"title": "IoT Developer",
+"salary": "₹6 – ₹12 LPA",
+"growth": "High Growth",
+"description": "Develop smart connected devices and automation systems"
+},
+
+{
+"title": "Embedded Systems Engineer",
+"salary": "₹5 – ₹11 LPA",
+"growth": "High Growth",
+"description": "Design hardware integrated software systems"
+},
+
+{
+"title": "Firmware Engineer",
+"salary": "₹6 – ₹13 LPA",
+"growth": "High Growth",
+"description": "Low level programming for hardware devices"
+},
+
+{
+"title": "Systems Engineer",
+"salary": "₹7 – ₹14 LPA",
+"growth": "Moderate Growth",
+"description": "Integration of hardware and software architecture"
+},
+
+{
+"title": "Software Engineer",
+"salary": "₹6 – ₹18 LPA",
+"growth": "High Growth",
+"description": "Develop scalable applications"
+},
+
+{
+"title": "Data Scientist",
+"salary": "₹8 – ₹20 LPA",
+"growth": "High Growth",
+"description": "Analyze and interpret complex data"
+}
+
+]
+
+7. ENSURE ROLE-BASED AI RESPONSES
+Student AI:
+study help
+career help
+exam help
+Faculty AI:
+teaching assistance
+course material summary
+student insights
+Add role parameter in API calls.
+
+8. INSTALL DEPENDENCIES
+requirements.txt
+flask
+openai
+pymongo
+python-dotenv
+transformers
+torch
+
+9. ADD ENV VARIABLES IN REPLIT
+Secrets tab:
+OPENAI_API_KEY = your key
+
+10. TEST PROMPTS
+Test AI chat:
+"Explain DBMS normalization in simple words"
+Test assistant:
+"Create study plan for CGPA 6.5 student"
+Test summarizer:
+paste paragraph → summary generated
+
+EXPECTED RESULT
+AI Chat responds intelligently
+AI Assistant gives structured guidance
+AI Summarizer works on notes
+All salary values show ₹ INR
+No placeholder responses remain
+All AI tools connected to backend
+Update the existing project by replacing the application name "EduAI" with "CampusGPT" everywhere in the codebase.
+Ensure consistency across:
+frontend UI
+backend code
+HTML titles
+navbar logo text
+chatbot system prompts
+meta tags
+page headers
+login page
+dashboard
+favicon initials
+footer text
+Do NOT change functionality.
+
+1. GLOBAL TEXT REPLACEMENT
+Find all occurrences of:
+EduAI
+Replace with:
+CampusGPT
+Case sensitive replacements:
+EduAI → CampusGPT
+Edu Ai → CampusGPT
+EDUAI → CAMPUSGPT
+
+2. UPDATE NAVBAR LOGO
+Change sidebar or navbar logo text:
+<span class="logo-text">CampusGPT</span>
+If logo icon contains initial letter:
+change:
+E
+to:
+C
+Example:
+<div class="logo-icon">C</div>
+
+3. UPDATE PAGE TITLES
+Update all HTML titles:
+<title>CampusGPT – AI Academic Assistant</title>
+
+4. UPDATE DASHBOARD HEADER
+Change welcome text:
+Welcome to CampusGPT
+or
+Welcome back to CampusGPT
+
+5. UPDATE CHATBOT SYSTEM PROMPT
+In ai_tools.py update system identity:
+system_prompt = """
+
+You are CampusGPT, an AI-powered academic assistant for university students and faculty.
+
+You help with:
+academic queries
+career guidance
+study plans
+concept explanations
+summaries
+course information
+
+You provide structured, helpful and concise answers.
+
+"""
+
+6. UPDATE FOOTER
+<p>© 2026 CampusGPT. AI-powered university assistant.</p>
+
+7. UPDATE LOGIN PAGE HEADER
+<h1>Login to CampusGPT</h1>
+
+8. UPDATE META DESCRIPTION
+<meta name="description" content="CampusGPT is an AI-powered university academic assistant providing chatbot, summarization, academic planning and career guidance.">
+
+9. UPDATE DATABASE COLLECTION PREFIX (if used)
+If collections named:
+eduai_users
+eduai_chatlogs
+rename to:
+campusgpt_users
+campusgpt_chatlogs
+
+10. OPTIONAL BRAND TAGLINE
+Add tagline under logo:
+<p class="tagline">
+AI Academic Assistant for Smart Universities
+</p>
+
+EXPECTED RESULT
+App name shows CampusGPT everywhere:
+Login page
+Sidebar
+Dashboard
+Browser tab
+Chatbot identity
+Footer
+Meta tags
+No reference to EduAI remains.

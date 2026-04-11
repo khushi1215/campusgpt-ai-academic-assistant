@@ -1,8 +1,8 @@
-# EduAI - AI-Powered Academic Assistant
+# CampusGPT - AI-Powered Academic Assistant
 
 ## Overview
 
-A full-stack AI-powered academic assistant web application for university students with a luxury glassmorphism UI, dark/light mode, and real AI tools.
+A full-stack AI-powered academic assistant web application for university students with a luxury glassmorphism UI, dark/light mode, and real AI tools. Previously named "EduAI", fully rebranded to "CampusGPT".
 
 ## Stack
 

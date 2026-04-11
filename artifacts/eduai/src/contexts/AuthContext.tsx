@@ -24,13 +24,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem("eduai_token");
-    const storedUser = localStorage.getItem("eduai_user");
-    
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
-      setAuthTokenGetter(() => storedToken);
+    const storedToken = localStorage.getItem("campusgpt_token");
+    const storedUser = localStorage.getItem("campusgpt_user");
+
+    // Also migrate old eduai keys if they exist
+    const legacyToken = localStorage.getItem("eduai_token");
+    const legacyUser = localStorage.getItem("eduai_user");
+    if (!storedToken && legacyToken) {
+      localStorage.setItem("campusgpt_token", legacyToken);
+      localStorage.setItem("campusgpt_user", legacyUser ?? "");
+      localStorage.removeItem("eduai_token");
+      localStorage.removeItem("eduai_user");
+    }
+
+    const finalToken = storedToken ?? legacyToken;
+    const finalUser = storedUser ?? legacyUser;
+
+    if (finalToken && finalUser) {
+      try {
+        setToken(finalToken);
+        setUser(JSON.parse(finalUser));
+        setAuthTokenGetter(() => finalToken);
+      } catch {
+        localStorage.removeItem("campusgpt_token");
+        localStorage.removeItem("campusgpt_user");
+      }
     }
     setIsLoading(false);
   }, []);
@@ -39,16 +57,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const newUser = { role, userId, name, email };
     setToken(newToken);
     setUser(newUser);
-    localStorage.setItem("eduai_token", newToken);
-    localStorage.setItem("eduai_user", JSON.stringify(newUser));
+    localStorage.setItem("campusgpt_token", newToken);
+    localStorage.setItem("campusgpt_user", JSON.stringify(newUser));
     setAuthTokenGetter(() => newToken);
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem("eduai_token");
-    localStorage.removeItem("eduai_user");
+    localStorage.removeItem("campusgpt_token");
+    localStorage.removeItem("campusgpt_user");
     setAuthTokenGetter(null);
   };
 

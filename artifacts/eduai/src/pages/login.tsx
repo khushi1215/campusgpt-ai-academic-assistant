@@ -98,9 +98,9 @@ export default function Login() {
           <div className="relative z-10">
             <div className="text-center mb-8">
               <div className="inline-flex h-12 w-12 rounded-xl bg-primary/20 items-center justify-center text-primary font-bold text-2xl mb-4">
-                E
+                C
               </div>
-              <h1 className="text-3xl font-heading font-bold mb-2">Welcome Back</h1>
+              <h1 className="text-3xl font-heading font-bold mb-1">Login to CampusGPT</h1>
               <p className="text-muted-foreground text-sm">Sign in to continue to your dashboard</p>
             </div>
 

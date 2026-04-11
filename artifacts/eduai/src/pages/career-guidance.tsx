@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useGetCareerGuidance } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Briefcase, Loader2, Sparkles, TrendingUp, DollarSign, Award, FileText } from "lucide-react";
+import { Briefcase, Loader2, Sparkles, TrendingUp, Award, FileText, IndianRupee } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
@@ -44,7 +44,7 @@ export default function CareerGuidance() {
       <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between bg-primary/10 rounded-3xl p-8 border border-primary/20">
         <div>
           <h1 className="text-3xl font-heading font-bold text-primary-foreground mb-2">AI Career Navigator</h1>
-          <p className="text-primary-foreground/80 max-w-xl">Discover paths, salaries, and skills tailored to your major and interests.</p>
+          <p className="text-primary-foreground/80 max-w-xl">Discover career paths, Indian salary ranges (in LPA), and skills tailored to your major and interests.</p>
         </div>
         <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center shadow-inner">
           <Briefcase className="h-10 w-10 text-primary" />
@@ -63,7 +63,7 @@ export default function CareerGuidance() {
                 <Input 
                   type="number" 
                   step="0.01" 
-                  placeholder="3.8" 
+                  placeholder="e.g. 7.8" 
                   value={cgpa}
                   onChange={(e) => setCgpa(e.target.value)}
                   className="bg-background/50"
@@ -72,16 +72,16 @@ export default function CareerGuidance() {
               <div className="space-y-2">
                 <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Department</label>
                 <Input 
-                  placeholder="e.g. Business" 
+                  placeholder="e.g. CSE, ECE, MBA" 
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   className="bg-background/50"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Interests (Comma separated)</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Interests (comma-separated)</label>
                 <Input 
-                  placeholder="e.g. Marketing, AI, Finance" 
+                  placeholder="e.g. AI, Cloud, Finance" 
                   value={interests}
                   onChange={(e) => setInterests(e.target.value)}
                   className="bg-background/50"
@@ -90,7 +90,7 @@ export default function CareerGuidance() {
               <div className="space-y-2">
                 <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Current Skills</label>
                 <Input 
-                  placeholder="e.g. Python, Excel, Public Speaking" 
+                  placeholder="e.g. Python, React, SQL" 
                   value={skills}
                   onChange={(e) => setSkills(e.target.value)}
                   className="bg-background/50"
@@ -114,9 +114,10 @@ export default function CareerGuidance() {
               <motion.div 
                 initial={{ opacity: 0 }} 
                 animate={{ opacity: 1 }} 
-                className="h-full min-h-[400px] flex items-center justify-center border border-dashed border-border/50 rounded-3xl bg-card/10"
+                className="h-full min-h-[400px] flex flex-col items-center justify-center border border-dashed border-border/50 rounded-3xl bg-card/10 gap-4"
               >
-                <p className="text-muted-foreground">Submit your profile to see AI-generated career paths.</p>
+                <IndianRupee className="h-12 w-12 text-muted-foreground/30" />
+                <p className="text-muted-foreground">Submit your profile to see AI-generated career paths with Indian salary (LPA) data.</p>
               </motion.div>
             )}
 
@@ -148,9 +149,9 @@ export default function CareerGuidance() {
                         </CardHeader>
                         <CardContent>
                           <p className="text-sm text-muted-foreground mb-4 min-h-[60px]">{path.description}</p>
-                          <div className="flex items-center gap-4 text-sm font-medium">
-                            <div className="flex items-center text-green-500 bg-green-500/10 px-2 py-1 rounded">
-                              <DollarSign className="h-4 w-4 mr-1" /> {path.avgSalary}
+                          <div className="flex items-center gap-4 text-sm font-medium flex-wrap">
+                            <div className="flex items-center text-green-600 bg-green-500/10 px-2 py-1 rounded">
+                              <IndianRupee className="h-3.5 w-3.5 mr-1" /> {path.avgSalary}
                             </div>
                             <div className="flex items-center text-blue-500 bg-blue-500/10 px-2 py-1 rounded">
                               <TrendingUp className="h-4 w-4 mr-1" /> {path.growthRate} Growth

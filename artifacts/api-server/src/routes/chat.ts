@@ -1,19 +1,31 @@
 import { Router, type IRouter } from "express";
 import { db, chatMessagesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { chatCompletion } from "../lib/openai";
+import { getOpenAIClient } from "../lib/openai";
 import { SendChatMessageBody, GetChatHistoryParams, ClearChatHistoryParams } from "@workspace/api-zod";
 
-const SYSTEM_PROMPT = `You are EduAI, an intelligent academic assistant for university students at LPU (Lovely Professional University). 
-You help students with:
-- Academic queries and study guidance
-- Course content explanations (DSA, DBMS, Operating Systems, AI, Computer Networks, Software Engineering, Digital Electronics, VLSI, Microprocessors, etc.)
-- Attendance and CGPA advice
-- Study planning and exam preparation  
-- University information and policies
-- Career guidance and placement tips
+function buildSystemPrompt(role?: string) {
+  const roleCtx = role === "faculty"
+    ? "The user is a FACULTY MEMBER. Help with teaching assistance, course material summarization, lesson planning, student performance insights, and pedagogy advice."
+    : role === "admin"
+    ? "The user is an ADMIN. Help with university system queries, user management guidance, and administrative tasks."
+    : "The user is a STUDENT. Help with academic queries, study plans, exam preparation, CGPA improvement, attendance advice, and career planning.";
 
-Be friendly, encouraging, and academically accurate. Keep responses concise but helpful. Address students respectfully.`;
+  return `You are CampusGPT, an AI-powered academic assistant for Lovely Professional University (LPU).
+
+${roleCtx}
+
+Capabilities:
+- Answer academic questions clearly and accurately
+- Explain concepts in simple terms with examples
+- Help with assignments and problem-solving
+- Provide exam preparation strategies and study schedules
+- Give career guidance and placement tips
+- Summarize and explain course topics (DSA, DBMS, OS, AI/ML, Networks, Software Engineering, Digital Electronics, VLSI, Microprocessors, etc.)
+- Discuss university policies, timetables, and academic requirements
+
+Style: Be friendly, encouraging, and concise. Use bullet points for structured answers. Address users respectfully.`;
+}
 
 const router: IRouter = Router();
 
@@ -24,28 +36,34 @@ router.post("/chat", async (req, res): Promise<void> => {
     return;
   }
 
-  const { message, studentId } = parsed.data;
+  const { message, studentId, role } = parsed.data as { message: string; studentId?: number; role?: string };
+  const systemPrompt = buildSystemPrompt(role);
 
-  // Save user message
-  let savedUserMsg;
   if (studentId) {
-    [savedUserMsg] = await db.insert(chatMessagesTable).values({
+    await db.insert(chatMessagesTable).values({
       studentId,
       role: "user",
       content: message,
-    }).returning();
+    });
   }
 
-  // Get AI response
   let reply: string;
   try {
-    reply = await chatCompletion(SYSTEM_PROMPT, message);
+    const client = getOpenAIClient();
+    const response = await client.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: message },
+      ],
+      max_tokens: 1500,
+    });
+    reply = response.choices[0]?.message?.content ?? "I couldn't generate a response. Please try again.";
   } catch (err) {
     req.log.error({ err }, "OpenAI chat error");
-    reply = "I'm having trouble connecting to the AI service right now. Please try again in a moment. In the meantime, I can suggest checking your course materials or consulting with your faculty.";
+    reply = "I'm having trouble connecting to the AI service right now. Please try again in a moment.";
   }
 
-  // Save assistant message
   let savedAssistantMsg;
   if (studentId) {
     [savedAssistantMsg] = await db.insert(chatMessagesTable).values({
@@ -55,7 +73,7 @@ router.post("/chat", async (req, res): Promise<void> => {
     }).returning();
   }
 
-  res.json({ reply, messageId: savedAssistantMsg?.id ?? savedUserMsg?.id ?? 0 });
+  res.json({ reply, messageId: savedAssistantMsg?.id ?? 0 });
 });
 
 router.get("/chat/history/:studentId", async (req, res): Promise<void> => {
