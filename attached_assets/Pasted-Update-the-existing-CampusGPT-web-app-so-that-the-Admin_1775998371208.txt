@@ -1,0 +1,173 @@
+Update the existing CampusGPT web app so that the Admin panel forms correctly match the database schema from the Excel sheets.
+The system must support complete CRUD operations for Students and Faculty, including the additional academic attributes missing from the UI.
+Maintain the same luxury academic UI aesthetic, glassmorphism cards, soft purple gradient accents, rounded inputs, and dark/light mode compatibility.
+
+1. Update Student Form Fields
+Modify the Add New Student modal so that it includes the following additional fields:
+Required Student Fields
+•	Registration Number (string, unique) 
+•	Full Name (string) 
+•	Email / User ID (string, unique) 
+•	Password (string, hashed before storing) 
+•	Department (dropdown) 
+•	CGPA (decimal, range 0–10) 
+•	Attendance Percentage (integer 0–100) 
+UI Requirements
+•	CGPA input: 
+o	numeric step 0.01 
+o	validation range 0–10 
+•	Attendance input: 
+o	percentage format 
+o	validation 0–100 
+•	Department:
+dropdown populated dynamically from available departments in DB 
+•	Inputs must match existing styling:
+rounded-xl
+soft shadow
+subtle purple focus ring 
+Updated Student Form Layout
+Order fields as:
+1.	Registration Number 
+2.	Full Name 
+3.	Email / User ID 
+4.	Password 
+5.	Department 
+6.	CGPA 
+7.	Attendance % 
+Display helper text:
+•	CGPA → “Scale of 0–10” 
+•	Attendance → “Percentage value” 
+
+2. Update Faculty Form Fields
+Modify the Add New Faculty modal to include weekly class workload.
+Required Faculty Fields
+•	Full Name 
+•	Email / User ID 
+•	Password 
+•	Department 
+•	Designation 
+•	Classes on Monday (integer) 
+•	Classes on Tuesday (integer) 
+•	Classes on Wednesday (integer) 
+•	Classes on Thursday (integer) 
+•	Classes on Friday (integer) 
+UI Requirements
+Display timetable inputs as a clean grid layout:
+Example:
+Monday Tuesday Wednesday
+[ 4 ] [ 3 ] [ 2 ]
+Thursday Friday
+[ 3 ] [ 1 ]
+All inputs:
+•	numeric only 
+•	min 0 
+•	max 8 
+•	placeholder example values 
+Label section:
+“Weekly Teaching Load”
+
+3. Update Database Schema
+Extend existing schema without removing existing columns.
+Student Table Structure
+students
+---------
+reg_no (primary key)
+name
+email
+password
+department
+cgpa
+attendance
+created_at
+Faculty Table Structure
+faculty
+---------
+name
+email
+password
+department
+designation
+classes_monday
+classes_tuesday
+classes_wednesday
+classes_thursday
+classes_friday
+created_at
+Ensure compatibility with existing Drizzle ORM schema.
+If columns do not exist, create migration script.
+
+4. Update Backend API
+Update POST endpoints:
+POST /api/students
+Request body:
+{
+  regNo,
+  name,
+  email,
+  password,
+  department,
+  cgpa,
+  attendance
+}
+POST /api/faculty
+Request body:
+{
+  name,
+  email,
+  password,
+  department,
+  designation,
+  classesMonday,
+  classesTuesday,
+  classesWednesday,
+  classesThursday,
+  classesFriday
+}
+Validation rules:
+•	reject missing required fields 
+•	email must be unique 
+•	numeric fields must be parsed safely 
+•	password hashed using bcrypt 
+
+5. Update Dashboard Display Logic
+After adding entries:
+Student dashboard should display:
+•	CGPA card 
+•	Attendance card 
+Values must come dynamically from database.
+Faculty dashboard should display:
+Daily timetable based on weekday.
+Example logic:
+today = current weekday
+show classes for that day
+
+6. UI Consistency Requirements
+Maintain existing visual design:
+•	glass card containers 
+•	soft shadow depth 
+•	rounded-xl inputs 
+•	purple gradient primary buttons 
+•	subtle hover animations 
+•	dark/light theme compatibility 
+•	spacing consistent with existing modals 
+
+7. Validation UX
+Show inline validation errors:
+Examples:
+•	“CGPA must be between 0 and 10” 
+•	“Attendance must be between 0 and 100” 
+•	“Number of classes cannot be negative” 
+Disable submit button until valid.
+
+8. Optional Enhancement
+Auto-fill department suggestions:
+•	Computer Science & Engineering 
+•	Electronics & Communication Engineering 
+•	Mechanical Engineering 
+•	Civil Engineering 
+
+Expected Result
+Admin can now fully create:
+Students with CGPA + attendance
+Faculty with weekly class schedule
+All values persist in database and reflect in dashboards dynamically.
