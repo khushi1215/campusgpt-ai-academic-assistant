@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Sparkles, Brain, BookOpen, ArrowRight } from "lucide-react";
+import { Sparkles, Brain, BookOpen, ArrowRight, GraduationCap, Compass } from "lucide-react";
 
 export default function Landing() {
   return (
@@ -30,7 +30,7 @@ export default function Landing() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-sm font-medium mb-8 text-primary"
         >
           <Sparkles className="h-4 w-4" />
-          <span>The future of academic learning</span>
+          <span>AI-powered academic productivity</span>
         </motion.div>
 
         <motion.h1 
@@ -39,16 +39,16 @@ export default function Landing() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-5xl lg:text-7xl font-heading font-bold tracking-tight text-foreground max-w-4xl leading-tight mb-6"
         >
-          Your intelligent study space, redefined.
+          AI-powered productivity for modern education.
         </motion.h1>
 
         <motion.p 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-xl text-muted-foreground max-w-2xl mb-10"
+          className="text-xl text-foreground/70 max-w-2xl mb-10 leading-relaxed"
         >
-          CampusGPT combines beautiful design with powerful AI to help you summarize notes, plan your career, and manage your courses seamlessly.
+          Designed for students and faculty to simplify coursework, automate academic tasks, and enhance teaching and learning through intelligent assistance.
         </motion.p>
 
         <motion.div 
@@ -68,28 +68,48 @@ export default function Landing() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.5 }}
-          className="mt-24 grid grid-cols-1 md:grid-cols-3 gap-8 w-full"
+          className="mt-24 w-full space-y-6"
         >
-          <div className="glass-card p-8 rounded-3xl text-left hover:-translate-y-2 transition-transform duration-300">
-            <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6">
-              <Brain className="h-6 w-6" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+            <div className="glass-card px-5 py-3 rounded-2xl flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-primary flex-shrink-0" />
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">For Students</span>
             </div>
-            <h3 className="text-xl font-semibold mb-3">AI Summarizer</h3>
-            <p className="text-muted-foreground">Turn long lectures into concise bullet points in seconds with our advanced natural language processing.</p>
+            <div className="glass-card px-5 py-3 rounded-2xl flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-blue-500 flex-shrink-0" />
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">For Faculty</span>
+            </div>
           </div>
-          <div className="glass-card p-8 rounded-3xl text-left hover:-translate-y-2 transition-transform duration-300">
-            <div className="h-12 w-12 rounded-2xl bg-secondary/20 flex items-center justify-center text-blue-500 mb-6">
-              <BookOpen className="h-6 w-6" />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+            <div className="glass-card p-7 rounded-3xl text-left hover:-translate-y-2 transition-transform duration-300 border-l-2 border-primary/30">
+              <div className="h-11 w-11 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-5">
+                <Brain className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">AI Chat Assistant</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">Ask any academic question and get instant, structured answers on any topic.</p>
             </div>
-            <h3 className="text-xl font-semibold mb-3">Course Management</h3>
-            <p className="text-muted-foreground">Track your CGPA, attendance, and upcoming classes in a beautifully minimal dashboard.</p>
-          </div>
-          <div className="glass-card p-8 rounded-3xl text-left hover:-translate-y-2 transition-transform duration-300">
-            <div className="h-12 w-12 rounded-2xl bg-accent/50 flex items-center justify-center text-purple-500 mb-6">
-              <Sparkles className="h-6 w-6" />
+            <div className="glass-card p-7 rounded-3xl text-left hover:-translate-y-2 transition-transform duration-300 border-l-2 border-primary/30">
+              <div className="h-11 w-11 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-5">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">AI Summarizer</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">Turn long lecture notes into concise bullet points in seconds.</p>
             </div>
-            <h3 className="text-xl font-semibold mb-3">Smart Guidance</h3>
-            <p className="text-muted-foreground">Get personalized academic advice and career pathways tailored to your unique interests.</p>
+            <div className="glass-card p-7 rounded-3xl text-left hover:-translate-y-2 transition-transform duration-300 border-l-2 border-blue-400/40">
+              <div className="h-11 w-11 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 mb-5">
+                <BookOpen className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">Timetable & Courses</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">Track CGPA, attendance, and daily class schedule from one clean dashboard.</p>
+            </div>
+            <div className="glass-card p-7 rounded-3xl text-left hover:-translate-y-2 transition-transform duration-300 border-l-2 border-purple-400/40">
+              <div className="h-11 w-11 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-500 mb-5">
+                <Compass className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">Career & Academic Guidance</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">AI-personalised career paths, salary data, and study improvement plans.</p>
+            </div>
           </div>
         </motion.div>
 
