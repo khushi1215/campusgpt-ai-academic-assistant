@@ -37,17 +37,29 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     }
 
     if (role === "faculty") {
-      const [faculty] = await db.select().from(facultyTable).where(eq(facultyTable.emailUserId, emailUserId));
+      const [faculty] = await db.select().from(facultyTable).where(eq(facultyTable.emailUserId, emailUserId.trim().toLowerCase()));
       if (!faculty) {
-        res.status(401).json({ error: "Invalid credentials" });
-        return;
-      }
-      const valid = await bcrypt.compare(password, faculty.passwordHash);
-      if (!valid) {
-        if (password !== faculty.passwordHash) {
+        // Also try case-sensitive exact match
+        const [faculty2] = await db.select().from(facultyTable).where(eq(facultyTable.emailUserId, emailUserId.trim()));
+        if (!faculty2) {
           res.status(401).json({ error: "Invalid credentials" });
           return;
         }
+        let valid2 = false;
+        try { valid2 = await bcrypt.compare(password, faculty2.passwordHash); } catch (_) {}
+        if (!valid2 && password !== faculty2.passwordHash) {
+          res.status(401).json({ error: "Invalid credentials" });
+          return;
+        }
+        const token2 = signToken({ userId: faculty2.id, role: "faculty", email: faculty2.emailUserId, name: faculty2.name });
+        res.json({ token: token2, role: "faculty", userId: faculty2.id, name: faculty2.name, email: faculty2.emailUserId });
+        return;
+      }
+      let valid = false;
+      try { valid = await bcrypt.compare(password, faculty.passwordHash); } catch (_) {}
+      if (!valid && password !== faculty.passwordHash) {
+        res.status(401).json({ error: "Invalid credentials" });
+        return;
       }
       const token = signToken({ userId: faculty.id, role: "faculty", email: faculty.emailUserId, name: faculty.name });
       res.json({ token, role: "faculty", userId: faculty.id, name: faculty.name, email: faculty.emailUserId });

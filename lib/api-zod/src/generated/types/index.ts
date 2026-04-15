@@ -10,6 +10,8 @@ export * from "./academicGuidanceBody";
 export * from "./academicGuidanceResponse";
 export * from "./admin";
 export * from "./adminStats";
+export * from "./adminUpdateFacultyBody";
+export * from "./adminUpdateStudentBody";
 export * from "./allUsersResponse";
 export * from "./careerGuidanceBody";
 export * from "./careerGuidanceResponse";

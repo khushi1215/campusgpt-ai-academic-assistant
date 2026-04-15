@@ -107,6 +107,33 @@ router.delete("/faculty/:id", async (req, res): Promise<void> => {
   res.sendStatus(204);
 });
 
+router.patch("/faculty/:id/update", async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+  const { name, emailUserId, password, designation, department, classMon, classTue, classWed, classThu, classFri } = req.body as {
+    name?: string; emailUserId?: string; password?: string;
+    designation?: string; department?: string;
+    classMon?: number; classTue?: number; classWed?: number; classThu?: number; classFri?: number;
+  };
+  const updates: Record<string, unknown> = {};
+  if (name !== undefined) updates.name = name;
+  if (emailUserId !== undefined) updates.emailUserId = emailUserId;
+  if (designation !== undefined) updates.designation = designation;
+  if (department !== undefined) updates.department = department;
+  if (classMon !== undefined) updates.classMon = classMon;
+  if (classTue !== undefined) updates.classTue = classTue;
+  if (classWed !== undefined) updates.classWed = classWed;
+  if (classThu !== undefined) updates.classThu = classThu;
+  if (classFri !== undefined) updates.classFri = classFri;
+  if (password && password.trim().length >= 6) {
+    updates.passwordHash = await bcrypt.hash(password, 10);
+  }
+  if (Object.keys(updates).length === 0) { res.status(400).json({ error: "No fields to update" }); return; }
+  const [updated] = await db.update(facultyTable).set(updates).where(eq(facultyTable.id, id)).returning();
+  if (!updated) { res.status(404).json({ error: "Faculty not found" }); return; }
+  res.json(updated);
+});
+
 router.get("/faculty/:id/timetable", async (req, res): Promise<void> => {
   const params = GetFacultyTimetableParams.safeParse(req.params);
   if (!params.success) {

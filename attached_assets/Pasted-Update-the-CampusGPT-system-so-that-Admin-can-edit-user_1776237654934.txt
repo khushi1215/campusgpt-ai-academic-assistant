@@ -1,0 +1,168 @@
+Update the CampusGPT system so that Admin can edit user details, faculty accounts can login successfully, and multiple faculty can be added without errors.
+Maintain the current luxury academic UI aesthetic:
+soft shadows, rounded-xl inputs, subtle gradients, elegant typography, consistent spacing, light/dark mode compatibility.
+Do not change the existing schema fields — only extend functionality.
+
+1. Add Edit Button for Students and Faculty
+In the Manage Users tables:
+Currently:
+Actions column only shows delete icon.
+Add:
+Edit icon (pencil icon) next to delete icon.
+Example UI layout:
+Actions column:
+[ edit icon ] [ delete icon ]
+Icons should match current design language:
+lucide-react icons
+soft hover effect
+purple hover color
+
+2. Edit Student Modal
+Clicking edit should open modal pre-filled with existing values.
+Fields editable:
+Registration Number (readonly)
+Full Name
+Email/UserID
+Password (optional update)
+Department
+CGPA
+Attendance %
+Validation rules remain same.
+PATCH endpoint:
+POST /api/students/update
+Request body:
+{
+regNo,
+name,
+email,
+department,
+cgpa,
+attendance,
+password (optional)
+}
+If password field empty → do not change existing password.
+
+3. Edit Faculty Modal
+Add edit modal for faculty.
+Fields:
+Full Name
+Email/UserID
+Password (optional)
+Department
+Designation
+Classes Monday
+Classes Tuesday
+Classes Wednesday
+Classes Thursday
+Classes Friday
+Weekly load should auto-calculate sum.
+PATCH endpoint:
+POST /api/faculty/update
+Request:
+{
+email,
+name,
+department,
+designation,
+classesMonday,
+classesTuesday,
+classesWednesday,
+classesThursday,
+classesFriday,
+password (optional)
+}
+
+4. Fix Faculty Login Issue
+Currently faculty login fails even with correct credentials.
+Likely causes:
+password stored hashed but compared as plain text
+email column mismatch
+faculty table not included in auth query
+Update login logic:
+POST /api/auth/login
+System should check:
+1.	admin table 
+2.	students table 
+3.	faculty table 
+Login logic:
+find user by email in all tables
+compare password using bcrypt.compare()
+return role value:
+role: "student"
+role: "faculty"
+role: "admin"
+Example response:
+{
+id,
+name,
+email,
+role,
+department
+}
+Ensure faculty login returns:
+role = "faculty"
+
+5. Fix Cannot Add More Faculty
+Problem likely due to:
+email unique constraint
+form not resetting after submission
+POST API not returning success
+database insert failing silently
+Fix POST /api/faculty route:
+Ensure:
+email must be unique
+multiple faculty allowed
+after successful insert:
+return success message
+Frontend should:
+clear form fields
+close modal
+refresh faculty list
+
+6. Weekly Load Calculation Fix
+Weekly load should be calculated dynamically:
+weeklyLoad =
+monday +
+tuesday +
+wednesday +
+thursday +
+friday
+Display:
+15 classes/wk
+Update automatically when editing faculty.
+
+7. UI Improvements
+Edit modal title:
+Edit Student
+Edit Faculty
+Primary button text:
+Save Changes
+Add success toast:
+Student updated successfully
+Faculty updated successfully
+Use existing toast component styling.
+
+8. Database Query Fix
+Ensure faculty table structure includes:
+classes_monday
+classes_tuesday
+classes_wednesday
+classes_thursday
+classes_friday
+Ensure values stored as integers.
+
+9. Frontend State Update
+After edit:
+refresh table automatically.
+Use:
+refetchUsers()
+or update state locally.
+
+10. Expected Result
+Admin can:
+edit student CGPA and attendance
+edit faculty teaching load
+add unlimited faculty
+login using faculty credentials
+see updated data instantly
+Faculty login redirects to faculty dashboard successfully.

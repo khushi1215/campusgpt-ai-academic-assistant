@@ -20,6 +20,8 @@ import type {
   AcademicGuidanceBody,
   AcademicGuidanceResponse,
   AdminStats,
+  AdminUpdateFacultyBody,
+  AdminUpdateStudentBody,
   AllUsersResponse,
   CareerGuidanceBody,
   CareerGuidanceResponse,
@@ -692,6 +694,93 @@ export const useDeleteStudent = <
 };
 
 /**
+ * @summary Admin update of student details
+ */
+export const getAdminUpdateStudentUrl = (id: number) => {
+  return `/api/students/${id}/admin-update`;
+};
+
+export const adminUpdateStudent = async (
+  id: number,
+  adminUpdateStudentBody: AdminUpdateStudentBody,
+  options?: RequestInit,
+): Promise<Student> => {
+  return customFetch<Student>(getAdminUpdateStudentUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adminUpdateStudentBody),
+  });
+};
+
+export const getAdminUpdateStudentMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateStudent>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateStudentBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminUpdateStudent>>,
+  TError,
+  { id: number; data: BodyType<AdminUpdateStudentBody> },
+  TContext
+> => {
+  const mutationKey = ["adminUpdateStudent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateStudent>>,
+    { id: number; data: BodyType<AdminUpdateStudentBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminUpdateStudent(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminUpdateStudentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminUpdateStudent>>
+>;
+export type AdminUpdateStudentMutationBody = BodyType<AdminUpdateStudentBody>;
+export type AdminUpdateStudentMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Admin update of student details
+ */
+export const useAdminUpdateStudent = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateStudent>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateStudentBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof adminUpdateStudent>>,
+  TError,
+  { id: number; data: BodyType<AdminUpdateStudentBody> },
+  TContext
+> => {
+  return useMutation(getAdminUpdateStudentMutationOptions(options));
+};
+
+/**
  * @summary Update student profile
  */
 export const getUpdateStudentProfileUrl = (id: number) => {
@@ -1195,6 +1284,93 @@ export const useDeleteFaculty = <
   TContext
 > => {
   return useMutation(getDeleteFacultyMutationOptions(options));
+};
+
+/**
+ * @summary Admin update of faculty member
+ */
+export const getUpdateFacultyUrl = (id: number) => {
+  return `/api/faculty/${id}/update`;
+};
+
+export const updateFaculty = async (
+  id: number,
+  adminUpdateFacultyBody: AdminUpdateFacultyBody,
+  options?: RequestInit,
+): Promise<Faculty> => {
+  return customFetch<Faculty>(getUpdateFacultyUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adminUpdateFacultyBody),
+  });
+};
+
+export const getUpdateFacultyMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFaculty>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateFacultyBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateFaculty>>,
+  TError,
+  { id: number; data: BodyType<AdminUpdateFacultyBody> },
+  TContext
+> => {
+  const mutationKey = ["updateFaculty"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateFaculty>>,
+    { id: number; data: BodyType<AdminUpdateFacultyBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateFaculty(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateFacultyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateFaculty>>
+>;
+export type UpdateFacultyMutationBody = BodyType<AdminUpdateFacultyBody>;
+export type UpdateFacultyMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Admin update of faculty member
+ */
+export const useUpdateFaculty = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateFaculty>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateFacultyBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateFaculty>>,
+  TError,
+  { id: number; data: BodyType<AdminUpdateFacultyBody> },
+  TContext
+> => {
+  return useMutation(getUpdateFacultyMutationOptions(options));
 };
 
 /**

@@ -249,6 +249,28 @@ export interface AdminStats {
   avgAttendance: number;
 }
 
+export interface AdminUpdateStudentBody {
+  name?: string;
+  emailUserId?: string;
+  password?: string;
+  department?: string;
+  cgpa?: number;
+  attendance?: number;
+}
+
+export interface AdminUpdateFacultyBody {
+  name?: string;
+  emailUserId?: string;
+  password?: string;
+  designation?: string;
+  department?: string;
+  classMon?: number;
+  classTue?: number;
+  classWed?: number;
+  classThu?: number;
+  classFri?: number;
+}
+
 export type ListCoursesParams = {
   department?: string;
 };

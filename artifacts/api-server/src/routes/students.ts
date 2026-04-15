@@ -110,6 +110,28 @@ router.patch("/students/:id/profile", async (req, res): Promise<void> => {
   res.json({ ...updated, cgpa: parseFloat(String(updated.cgpa)) });
 });
 
+router.patch("/students/:id/admin-update", async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+  const { name, emailUserId, password, department, cgpa, attendance } = req.body as {
+    name?: string; emailUserId?: string; password?: string;
+    department?: string; cgpa?: number; attendance?: number;
+  };
+  const updates: Record<string, unknown> = {};
+  if (name !== undefined) updates.name = name;
+  if (emailUserId !== undefined) updates.emailUserId = emailUserId;
+  if (department !== undefined) updates.department = department;
+  if (cgpa !== undefined) updates.cgpa = String(cgpa);
+  if (attendance !== undefined) updates.attendance = attendance;
+  if (password && password.trim().length >= 6) {
+    updates.passwordHash = await bcrypt.hash(password, 10);
+  }
+  if (Object.keys(updates).length === 0) { res.status(400).json({ error: "No fields to update" }); return; }
+  const [updated] = await db.update(studentsTable).set(updates).where(eq(studentsTable.id, id)).returning();
+  if (!updated) { res.status(404).json({ error: "Student not found" }); return; }
+  res.json({ ...updated, cgpa: parseFloat(String(updated.cgpa)) });
+});
+
 router.get("/students/:id/stats", async (req, res): Promise<void> => {
   const params = GetStudentStatsParams.safeParse(req.params);
   if (!params.success) {

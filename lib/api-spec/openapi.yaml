@@ -169,6 +169,37 @@ paths:
         "204":
           description: Deleted
 
+  /students/{id}/admin-update:
+    patch:
+      operationId: adminUpdateStudent
+      tags: [admin, students]
+      summary: Admin update of student details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUpdateStudentBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /students/{id}/profile:
     patch:
       operationId: updateStudentProfile
@@ -282,6 +313,37 @@ paths:
       responses:
         "204":
           description: Deleted
+
+  /faculty/{id}/update:
+    patch:
+      operationId: updateFaculty
+      tags: [admin, faculty]
+      summary: Admin update of faculty member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUpdateFacultyBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Faculty"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /faculty/{id}/timetable:
     get:
@@ -1042,3 +1104,43 @@ components:
       required:
         - department
         - count
+
+    AdminUpdateStudentBody:
+      type: object
+      properties:
+        name:
+          type: string
+        emailUserId:
+          type: string
+        password:
+          type: string
+        department:
+          type: string
+        cgpa:
+          type: number
+        attendance:
+          type: integer
+
+    AdminUpdateFacultyBody:
+      type: object
+      properties:
+        name:
+          type: string
+        emailUserId:
+          type: string
+        password:
+          type: string
+        designation:
+          type: string
+        department:
+          type: string
+        classMon:
+          type: integer
+        classTue:
+          type: integer
+        classWed:
+          type: integer
+        classThu:
+          type: integer
+        classFri:
+          type: integer

@@ -109,6 +109,35 @@ export const DeleteStudentParams = zod.object({
 });
 
 /**
+ * @summary Admin update of student details
+ */
+export const AdminUpdateStudentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateStudentBody = zod.object({
+  name: zod.string().optional(),
+  emailUserId: zod.string().optional(),
+  password: zod.string().optional(),
+  department: zod.string().optional(),
+  cgpa: zod.number().optional(),
+  attendance: zod.number().optional(),
+});
+
+export const AdminUpdateStudentResponse = zod.object({
+  id: zod.number(),
+  regNo: zod.string(),
+  name: zod.string(),
+  emailUserId: zod.string(),
+  cgpa: zod.number(),
+  attendance: zod.number(),
+  department: zod.string(),
+  courses: zod.array(zod.string()),
+  careerInterests: zod.array(zod.string()),
+  createdAt: zod.string(),
+});
+
+/**
  * @summary Update student profile
  */
 export const UpdateStudentProfileParams = zod.object({
@@ -212,6 +241,40 @@ export const GetFacultyResponse = zod.object({
  */
 export const DeleteFacultyParams = zod.object({
   id: zod.coerce.number(),
+});
+
+/**
+ * @summary Admin update of faculty member
+ */
+export const UpdateFacultyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateFacultyBody = zod.object({
+  name: zod.string().optional(),
+  emailUserId: zod.string().optional(),
+  password: zod.string().optional(),
+  designation: zod.string().optional(),
+  department: zod.string().optional(),
+  classMon: zod.number().optional(),
+  classTue: zod.number().optional(),
+  classWed: zod.number().optional(),
+  classThu: zod.number().optional(),
+  classFri: zod.number().optional(),
+});
+
+export const UpdateFacultyResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  emailUserId: zod.string(),
+  designation: zod.string(),
+  department: zod.string(),
+  classMon: zod.number(),
+  classTue: zod.number(),
+  classWed: zod.number(),
+  classThu: zod.number(),
+  classFri: zod.number(),
+  createdAt: zod.string(),
 });
 
 /**
