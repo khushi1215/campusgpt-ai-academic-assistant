@@ -9,6 +9,8 @@ import {
   GraduationCap, Users, UserCog, RefreshCw, CheckCircle2, AlertCircle
 } from "lucide-react";
 
+// AlertCircle kept for password mismatch indicator below
+
 type Role = "student" | "faculty" | "admin";
 type Step = 1 | 2 | 3;
 
@@ -45,7 +47,7 @@ export default function ForgotPassword() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [otpSent, setOtpSent] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -65,11 +67,11 @@ export default function ForgotPassword() {
     }
     setLoading(true);
     try {
-      const data = await apiPost("/auth/forgot/send-otp", { emailUserId: emailUserId.trim(), role });
-      setDevOtp(data.devOtp ?? null);
+      await apiPost("/auth/forgot/send-otp", { emailUserId: emailUserId.trim(), role });
+      setOtpSent(true);
       setCooldown(60);
       setStep(2);
-      toast({ title: "OTP Sent", description: data.devOtp ? "Dev mode: OTP shown below" : "Check your email for the 6-digit OTP" });
+      toast({ title: "OTP Sent", description: "Check your inbox for the 6-digit OTP" });
     } catch (err: unknown) {
       toast({ variant: "destructive", title: "Error", description: err instanceof Error ? err.message : "Failed to send OTP" });
     } finally {
@@ -81,10 +83,9 @@ export default function ForgotPassword() {
     if (cooldown > 0) return;
     setLoading(true);
     try {
-      const data = await apiPost("/auth/forgot/send-otp", { emailUserId: emailUserId.trim(), role });
-      setDevOtp(data.devOtp ?? null);
+      await apiPost("/auth/forgot/send-otp", { emailUserId: emailUserId.trim(), role });
       setCooldown(60);
-      toast({ title: "OTP Resent", description: data.devOtp ? "Dev mode: OTP shown below" : "A new OTP has been sent to your email" });
+      toast({ title: "OTP Resent", description: "A new OTP has been sent to your email" });
     } catch (err: unknown) {
       toast({ variant: "destructive", title: "Error", description: err instanceof Error ? err.message : "Failed to resend OTP" });
     } finally {
@@ -276,15 +277,10 @@ export default function ForgotPassword() {
                   onSubmit={handleVerifyOtp}
                   className="space-y-5"
                 >
-                  {devOtp && (
-                    <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
-                      <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
-                      <div className="text-xs">
-                        <p className="font-semibold mb-0.5">Dev Mode — SMTP not configured</p>
-                        <p>Your OTP is: <span className="font-mono font-bold text-base tracking-widest">{devOtp}</span></p>
-                      </div>
-                    </div>
-                  )}
+                  <div className="flex items-start gap-3 p-3 rounded-xl bg-primary/5 border border-primary/20 text-primary">
+                    <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" />
+                    <p className="text-xs font-medium">OTP sent successfully — check your inbox (and spam folder)</p>
+                  </div>
 
                   <div>
                     <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-3">6-Digit OTP</label>

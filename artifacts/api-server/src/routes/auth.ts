@@ -42,10 +42,12 @@ async function updatePasswordForRole(emailUserId: string, role: string, hash: st
   else if (role === "admin") await db.update(adminsTable).set({ passwordHash: hash }).where(eq(adminsTable.emailUserId, emailUserId));
 }
 
-async function sendOtpEmail(to: string, otp: string): Promise<boolean> {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
+async function sendOtpEmail(to: string, otp: string): Promise<void> {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    throw new Error("Email service not configured. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS.");
+  }
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST ?? "smtp.gmail.com",
+    host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT ?? 587),
     secure: false,
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
@@ -63,7 +65,6 @@ async function sendOtpEmail(to: string, otp: string): Promise<boolean> {
       </div>
     `,
   });
-  return true;
 }
 
 const router: IRouter = Router();
@@ -263,18 +264,13 @@ router.post("/auth/forgot/send-otp", async (req, res): Promise<void> => {
       attempts: 0,
     });
 
-    const emailSent = await sendOtpEmail(emailUserId.trim(), otp);
-
-    if (emailSent) {
-      res.json({ message: "OTP sent to your email address" });
-    } else {
-      // Dev mode: return OTP in response when SMTP is not configured
-      req.log.warn({ otp }, "SMTP not configured — returning OTP in dev response");
-      res.json({ message: "OTP generated (dev mode — SMTP not configured)", devOtp: otp });
-    }
+    await sendOtpEmail(emailUserId.trim(), otp);
+    req.log.info({ to: emailUserId.trim() }, "OTP email sent");
+    res.json({ message: "OTP sent to your email address" });
   } catch (err) {
     req.log.error({ err }, "Send OTP error");
-    res.status(500).json({ error: "Failed to send OTP" });
+    const msg = err instanceof Error ? err.message : "Failed to send OTP";
+    res.status(500).json({ error: msg });
   }
 });
 
