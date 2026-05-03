@@ -50,6 +50,20 @@ export const LogoutResponse = zod.object({
 });
 
 /**
+ * @summary Change authenticated user's password
+ */
+export const ChangePasswordBody = zod.object({
+  currentPassword: zod.string(),
+  newPassword: zod.string(),
+  confirmPassword: zod.string(),
+});
+
+export const ChangePasswordResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary List all students (admin only)
  */
 export const ListStudentsResponseItem = zod.object({

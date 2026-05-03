@@ -32,6 +32,12 @@ export interface LoginBody {
   role: LoginBodyRole;
 }
 
+export interface ChangePasswordBody {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export interface LoginResponse {
   token: string;
   role: string;

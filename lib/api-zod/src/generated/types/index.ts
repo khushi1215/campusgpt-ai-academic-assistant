@@ -16,6 +16,7 @@ export * from "./allUsersResponse";
 export * from "./careerGuidanceBody";
 export * from "./careerGuidanceResponse";
 export * from "./careerPath";
+export * from "./changePasswordBody";
 export * from "./chatMessage";
 export * from "./chatMessageBody";
 export * from "./chatMessageRole";

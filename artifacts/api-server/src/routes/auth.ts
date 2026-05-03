@@ -4,6 +4,7 @@ import { db, studentsTable, facultyTable, adminsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { signToken, verifyToken, extractToken } from "../lib/auth";
 import { LoginBody } from "@workspace/api-zod";
+import { requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
@@ -107,6 +108,73 @@ router.get("/auth/me", async (req, res): Promise<void> => {
 
 router.post("/auth/logout", async (_req, res): Promise<void> => {
   res.json({ success: true, message: "Logged out successfully" });
+});
+
+router.post("/auth/change-password", requireAuth, async (req, res): Promise<void> => {
+  const { currentPassword, newPassword, confirmPassword } = req.body;
+
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    res.status(400).json({ error: "All fields are required" });
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    res.status(400).json({ error: "New passwords do not match" });
+    return;
+  }
+  if (newPassword.length < 6) {
+    res.status(400).json({ error: "Password must be at least 6 characters" });
+    return;
+  }
+  if (newPassword === currentPassword) {
+    res.status(400).json({ error: "New password must be different from current password" });
+    return;
+  }
+
+  const { email, role } = req.user!;
+
+  try {
+    let storedHash: string | null = null;
+    let updateFn: (hash: string) => Promise<void>;
+
+    if (role === "student") {
+      const [student] = await db.select({ passwordHash: studentsTable.passwordHash })
+        .from(studentsTable).where(eq(studentsTable.emailUserId, email));
+      if (!student) { res.status(404).json({ error: "User not found" }); return; }
+      storedHash = student.passwordHash;
+      updateFn = async (hash) => { await db.update(studentsTable).set({ passwordHash: hash }).where(eq(studentsTable.emailUserId, email)); };
+    } else if (role === "faculty") {
+      const [faculty] = await db.select({ passwordHash: facultyTable.passwordHash })
+        .from(facultyTable).where(eq(facultyTable.emailUserId, email));
+      if (!faculty) { res.status(404).json({ error: "User not found" }); return; }
+      storedHash = faculty.passwordHash;
+      updateFn = async (hash) => { await db.update(facultyTable).set({ passwordHash: hash }).where(eq(facultyTable.emailUserId, email)); };
+    } else if (role === "admin") {
+      const [admin] = await db.select({ passwordHash: adminsTable.passwordHash })
+        .from(adminsTable).where(eq(adminsTable.emailUserId, email));
+      if (!admin) { res.status(404).json({ error: "User not found" }); return; }
+      storedHash = admin.passwordHash;
+      updateFn = async (hash) => { await db.update(adminsTable).set({ passwordHash: hash }).where(eq(adminsTable.emailUserId, email)); };
+    } else {
+      res.status(400).json({ error: "Invalid role" });
+      return;
+    }
+
+    // Verify current password (support bcrypt hash or legacy plain-text)
+    let isMatch = false;
+    try { isMatch = await bcrypt.compare(currentPassword, storedHash!); } catch (_) {}
+    if (!isMatch && currentPassword !== storedHash) {
+      res.status(401).json({ error: "Current password is incorrect" });
+      return;
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await updateFn!(newHash);
+
+    res.json({ success: true, message: "Password updated successfully" });
+  } catch (err) {
+    req.log.error({ err }, "Change password error");
+    res.status(500).json({ error: "Internal server error" });
+  }
 });
 
 export default router;
