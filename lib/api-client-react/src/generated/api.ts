@@ -38,6 +38,11 @@ import type {
   ErrorResponse,
   Faculty,
   FacultyTimetable,
+  ForgotResetPasswordBody,
+  ForgotSendOtpBody,
+  ForgotSendOtpResponse,
+  ForgotVerifyOtpBody,
+  ForgotVerifyOtpResponse,
   HealthStatus,
   ListCoursesParams,
   LoginBody,
@@ -448,6 +453,264 @@ export const useChangePassword = <
   TContext
 > => {
   return useMutation(getChangePasswordMutationOptions(options));
+};
+
+/**
+ * @summary Send OTP to email for password reset
+ */
+export const getForgotSendOtpUrl = () => {
+  return `/api/auth/forgot/send-otp`;
+};
+
+export const forgotSendOtp = async (
+  forgotSendOtpBody: ForgotSendOtpBody,
+  options?: RequestInit,
+): Promise<ForgotSendOtpResponse> => {
+  return customFetch<ForgotSendOtpResponse>(getForgotSendOtpUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(forgotSendOtpBody),
+  });
+};
+
+export const getForgotSendOtpMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forgotSendOtp>>,
+    TError,
+    { data: BodyType<ForgotSendOtpBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof forgotSendOtp>>,
+  TError,
+  { data: BodyType<ForgotSendOtpBody> },
+  TContext
+> => {
+  const mutationKey = ["forgotSendOtp"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof forgotSendOtp>>,
+    { data: BodyType<ForgotSendOtpBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return forgotSendOtp(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ForgotSendOtpMutationResult = NonNullable<
+  Awaited<ReturnType<typeof forgotSendOtp>>
+>;
+export type ForgotSendOtpMutationBody = BodyType<ForgotSendOtpBody>;
+export type ForgotSendOtpMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Send OTP to email for password reset
+ */
+export const useForgotSendOtp = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forgotSendOtp>>,
+    TError,
+    { data: BodyType<ForgotSendOtpBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof forgotSendOtp>>,
+  TError,
+  { data: BodyType<ForgotSendOtpBody> },
+  TContext
+> => {
+  return useMutation(getForgotSendOtpMutationOptions(options));
+};
+
+/**
+ * @summary Verify OTP and get reset token
+ */
+export const getForgotVerifyOtpUrl = () => {
+  return `/api/auth/forgot/verify-otp`;
+};
+
+export const forgotVerifyOtp = async (
+  forgotVerifyOtpBody: ForgotVerifyOtpBody,
+  options?: RequestInit,
+): Promise<ForgotVerifyOtpResponse> => {
+  return customFetch<ForgotVerifyOtpResponse>(getForgotVerifyOtpUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(forgotVerifyOtpBody),
+  });
+};
+
+export const getForgotVerifyOtpMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forgotVerifyOtp>>,
+    TError,
+    { data: BodyType<ForgotVerifyOtpBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof forgotVerifyOtp>>,
+  TError,
+  { data: BodyType<ForgotVerifyOtpBody> },
+  TContext
+> => {
+  const mutationKey = ["forgotVerifyOtp"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof forgotVerifyOtp>>,
+    { data: BodyType<ForgotVerifyOtpBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return forgotVerifyOtp(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ForgotVerifyOtpMutationResult = NonNullable<
+  Awaited<ReturnType<typeof forgotVerifyOtp>>
+>;
+export type ForgotVerifyOtpMutationBody = BodyType<ForgotVerifyOtpBody>;
+export type ForgotVerifyOtpMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Verify OTP and get reset token
+ */
+export const useForgotVerifyOtp = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forgotVerifyOtp>>,
+    TError,
+    { data: BodyType<ForgotVerifyOtpBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof forgotVerifyOtp>>,
+  TError,
+  { data: BodyType<ForgotVerifyOtpBody> },
+  TContext
+> => {
+  return useMutation(getForgotVerifyOtpMutationOptions(options));
+};
+
+/**
+ * @summary Reset password using reset token
+ */
+export const getForgotResetPasswordUrl = () => {
+  return `/api/auth/forgot/reset-password`;
+};
+
+export const forgotResetPassword = async (
+  forgotResetPasswordBody: ForgotResetPasswordBody,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getForgotResetPasswordUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(forgotResetPasswordBody),
+  });
+};
+
+export const getForgotResetPasswordMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forgotResetPassword>>,
+    TError,
+    { data: BodyType<ForgotResetPasswordBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof forgotResetPassword>>,
+  TError,
+  { data: BodyType<ForgotResetPasswordBody> },
+  TContext
+> => {
+  const mutationKey = ["forgotResetPassword"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof forgotResetPassword>>,
+    { data: BodyType<ForgotResetPasswordBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return forgotResetPassword(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ForgotResetPasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof forgotResetPassword>>
+>;
+export type ForgotResetPasswordMutationBody = BodyType<ForgotResetPasswordBody>;
+export type ForgotResetPasswordMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Reset password using reset token
+ */
+export const useForgotResetPassword = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forgotResetPassword>>,
+    TError,
+    { data: BodyType<ForgotResetPasswordBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof forgotResetPassword>>,
+  TError,
+  { data: BodyType<ForgotResetPasswordBody> },
+  TContext
+> => {
+  return useMutation(getForgotResetPasswordMutationOptions(options));
 };
 
 /**

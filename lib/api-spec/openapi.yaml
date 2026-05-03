@@ -130,6 +130,87 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /auth/forgot/send-otp:
+    post:
+      operationId: forgotSendOtp
+      tags: [auth]
+      summary: Send OTP to email for password reset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotSendOtpBody"
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgotSendOtpResponse"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/forgot/verify-otp:
+    post:
+      operationId: forgotVerifyOtp
+      tags: [auth]
+      summary: Verify OTP and get reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotVerifyOtpBody"
+      responses:
+        "200":
+          description: OTP verified, reset token issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgotVerifyOtpResponse"
+        "400":
+          description: Invalid or expired OTP
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/forgot/reset-password:
+    post:
+      operationId: forgotResetPassword
+      tags: [auth]
+      summary: Reset password using reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotResetPasswordBody"
+      responses:
+        "200":
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid or expired reset token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /students:
     get:
       operationId: listStudents
@@ -1247,6 +1328,65 @@ components:
           type: number
         attendance:
           type: integer
+
+    ForgotSendOtpBody:
+      type: object
+      properties:
+        emailUserId:
+          type: string
+        role:
+          type: string
+          enum: [student, faculty, admin]
+      required:
+        - emailUserId
+        - role
+
+    ForgotSendOtpResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        devOtp:
+          type: string
+      required:
+        - message
+
+    ForgotVerifyOtpBody:
+      type: object
+      properties:
+        emailUserId:
+          type: string
+        role:
+          type: string
+          enum: [student, faculty, admin]
+        otp:
+          type: string
+      required:
+        - emailUserId
+        - role
+        - otp
+
+    ForgotVerifyOtpResponse:
+      type: object
+      properties:
+        resetToken:
+          type: string
+      required:
+        - resetToken
+
+    ForgotResetPasswordBody:
+      type: object
+      properties:
+        resetToken:
+          type: string
+        newPassword:
+          type: string
+        confirmPassword:
+          type: string
+      required:
+        - resetToken
+        - newPassword
+        - confirmPassword
 
     AdminUpdateFacultyBody:
       type: object

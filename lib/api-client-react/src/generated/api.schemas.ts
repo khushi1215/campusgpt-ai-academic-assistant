@@ -270,6 +270,50 @@ export interface AdminUpdateStudentBody {
   attendance?: number;
 }
 
+export type ForgotSendOtpBodyRole =
+  (typeof ForgotSendOtpBodyRole)[keyof typeof ForgotSendOtpBodyRole];
+
+export const ForgotSendOtpBodyRole = {
+  student: "student",
+  faculty: "faculty",
+  admin: "admin",
+} as const;
+
+export interface ForgotSendOtpBody {
+  emailUserId: string;
+  role: ForgotSendOtpBodyRole;
+}
+
+export interface ForgotSendOtpResponse {
+  message: string;
+  devOtp?: string;
+}
+
+export type ForgotVerifyOtpBodyRole =
+  (typeof ForgotVerifyOtpBodyRole)[keyof typeof ForgotVerifyOtpBodyRole];
+
+export const ForgotVerifyOtpBodyRole = {
+  student: "student",
+  faculty: "faculty",
+  admin: "admin",
+} as const;
+
+export interface ForgotVerifyOtpBody {
+  emailUserId: string;
+  role: ForgotVerifyOtpBodyRole;
+  otp: string;
+}
+
+export interface ForgotVerifyOtpResponse {
+  resetToken: string;
+}
+
+export interface ForgotResetPasswordBody {
+  resetToken: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export interface AdminUpdateFacultyBody {
   name?: string;
   emailUserId?: string;

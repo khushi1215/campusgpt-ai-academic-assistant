@@ -64,6 +64,46 @@ export const ChangePasswordResponse = zod.object({
 });
 
 /**
+ * @summary Send OTP to email for password reset
+ */
+export const ForgotSendOtpBody = zod.object({
+  emailUserId: zod.string(),
+  role: zod.enum(["student", "faculty", "admin"]),
+});
+
+export const ForgotSendOtpResponse = zod.object({
+  message: zod.string(),
+  devOtp: zod.string().optional(),
+});
+
+/**
+ * @summary Verify OTP and get reset token
+ */
+export const ForgotVerifyOtpBody = zod.object({
+  emailUserId: zod.string(),
+  role: zod.enum(["student", "faculty", "admin"]),
+  otp: zod.string(),
+});
+
+export const ForgotVerifyOtpResponse = zod.object({
+  resetToken: zod.string(),
+});
+
+/**
+ * @summary Reset password using reset token
+ */
+export const ForgotResetPasswordBody = zod.object({
+  resetToken: zod.string(),
+  newPassword: zod.string(),
+  confirmPassword: zod.string(),
+});
+
+export const ForgotResetPasswordResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary List all students (admin only)
  */
 export const ListStudentsResponseItem = zod.object({

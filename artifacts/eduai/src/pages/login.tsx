@@ -173,6 +173,13 @@ export default function Login() {
                 >
                   {loginMutation.isPending ? "Signing in..." : "Sign In"}
                 </Button>
+                <div className="text-center mt-3">
+                  <Link href="/forgot-password">
+                    <button type="button" className="text-sm text-primary hover:underline font-medium">
+                      Forgot Password?
+                    </button>
+                  </Link>
+                </div>
               </form>
             </Form>
           </div>
