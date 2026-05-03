@@ -1,0 +1,99 @@
+Update the CampusGPT layout to implement a responsive mobile sidebar (drawer-style) while keeping the current desktop sidebar unchanged.
+1. Core Behavior Change (IMPORTANT)
+Desktop (≥1024px)
+•	Keep sidebar fixed and visible 
+•	No changes 
+Mobile (<1024px)
+•	Sidebar should be: 
+o	hidden by default 
+o	slide-in drawer 
+o	triggered by hamburger menu 
+o	overlay the content properly 
+
+2. Add Mobile Navbar (Top Bar)
+On mobile only, add a top bar:
+Left:
+☰ (hamburger menu)
+Center:
+CampusGPT
+Right:
+profile icon + theme toggle
+Tailwind classes:
+lg:hidden flex items-center justify-between px-4 py-3
+
+3. Sidebar Mobile Behavior
+Replace current sidebar logic with:
+Sidebar container:
+fixed top-0 left-0 h-full w-72 z-50
+transform transition-transform duration-300
+Toggle states:
+Closed:
+-translate-x-full
+Open:
+translate-x-0
+
+4. Add Overlay Background
+When sidebar is open on mobile:
+fixed inset-0 bg-black/50 backdrop-blur-sm z-40
+Clicking overlay should close sidebar.
+
+5. Sidebar UI Fixes for Mobile
+Ensure:
+•	background is solid (NOT transparent) 
+bg-white dark:bg-gray-900
+•	text contrast is strong: 
+text-gray-900 dark:text-white
+•	spacing improved: 
+px-4 py-3 gap-4
+•	icons aligned properly 
+
+6. Fix Your Current Issue (IMPORTANT)
+Right now sidebar looks broken because:
+❌ It’s partially visible
+❌ Overlay stacking is wrong
+❌ Width not controlled
+❌ No responsive hiding
+So enforce:
+hidden lg:flex   // desktop only
+and create separate mobile sidebar:
+lg:hidden
+
+7. Close Sidebar on Navigation
+When user clicks:
+Dashboard
+AI Chat
+Courses
+etc
+Sidebar should auto-close (mobile only).
+
+8. Prevent Scroll Issues
+When sidebar is open:
+Disable background scroll:
+document.body.style.overflow = "hidden"
+Restore when closed.
+
+9. Smooth Animation (Luxury Feel)
+Add:
+transition-all duration-300 ease-in-out
+Optional:
+slight shadow:
+shadow-2xl
+
+10. Maintain Design Consistency
+Keep:
+•	same icons (lucide-react) 
+•	same typography 
+•	same color palette 
+•	same spacing scale 
+Just adapt layout — not redesign.
+
+11. Expected Result
+Mobile Experience:
+•	Clean top navbar 
+•	Hamburger menu opens sidebar 
+•	Sidebar slides smoothly 
+•	Background dims 
+•	Content remains readable 
+•	No overlapping chaos 
+Desktop:
+•	No change
