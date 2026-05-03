@@ -1,0 +1,99 @@
+Reintroduce a global theme system for CampusGPT with a toggle switch that works across all pages and persists user preference.
+Keep the existing premium UI aesthetic (soft gradients, glass cards, subtle shadows) and ensure full compatibility with both desktop and mobile layouts.
+
+1. Theme System (Core Setup)
+Use class-based dark mode with Tailwind:
+// tailwind.config.js
+darkMode: "class"
+
+2. Create Theme State (Global)
+Implement a reusable theme handler:
+Behavior:
+•	Default → system preference 
+•	Save preference in localStorage 
+•	Apply class to <html> root 
+Logic:
+const storedTheme = localStorage.getItem("theme")
+
+if (storedTheme) {
+  document.documentElement.classList.toggle("dark", storedTheme === "dark")
+} else {
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+  document.documentElement.classList.toggle("dark", prefersDark)
+}
+
+3. Toggle Function
+const toggleTheme = () => {
+  const isDark = document.documentElement.classList.toggle("dark")
+  localStorage.setItem("theme", isDark ? "dark" : "light")
+}
+
+4. Add Toggle Button (Desktop + Mobile)
+Placement
+Desktop:
+Top-right corner (existing header)
+Mobile:
+Top navbar (next to profile icon)
+
+5. Toggle UI Design
+Use icon-based toggle:
+•	Light mode → 🌙 (moon icon) 
+•	Dark mode → ☀️ (sun icon) 
+Use lucide-react:
+Sun / Moon icons
+
+Button Styling:
+rounded-full p-2
+bg-gray-100 dark:bg-gray-800
+hover:scale-105 transition
+Add subtle glow for premium feel:
+shadow-md hover:shadow-lg
+
+6. Ensure Full UI Dark Mode Coverage
+Audit all components and replace hardcoded colors.
+Replace:
+❌ bg-white → ✅ bg-white dark:bg-gray-900
+❌ text-black → ✅ text-gray-900 dark:text-white
+❌ border-gray-200 → ✅ border-gray-200 dark:border-gray-700
+
+7. Fix Sidebar + Cards for Dark Mode
+Sidebar:
+bg-white dark:bg-gray-900
+text-gray-800 dark:text-gray-200
+Cards:
+bg-white/70 dark:bg-gray-800/60
+backdrop-blur-lg
+
+8. Fix Buttons & Gradients
+Primary buttons should remain visible in both modes:
+bg-gradient-to-r from-purple-500 to-indigo-500
+text-white
+Do NOT darken gradient — keep brand identity consistent.
+
+9. Smooth Theme Transition
+Add:
+* {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+10. Prevent Flash on Load (Important)
+Add this in <head> before render:
+<script>
+  const theme = localStorage.getItem("theme");
+  if (theme === "dark") {
+    document.documentElement.classList.add("dark");
+  }
+</script>
+
+11. Accessibility Improvements
+•	Ensure contrast ratio is readable 
+•	Avoid light gray text on white background 
+•	Maintain readability of CGPA / attendance badges 
+
+12. Expected Result
+✔ Toggle appears again (desktop + mobile)
+✔ Theme persists after refresh
+✔ No UI breakage
+✔ Smooth transitions
+✔ Sidebar + cards readable in both modes
+✔ Matches luxury UI aesthetic
