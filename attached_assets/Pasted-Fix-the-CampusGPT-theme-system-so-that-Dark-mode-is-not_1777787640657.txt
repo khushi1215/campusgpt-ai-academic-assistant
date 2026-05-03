@@ -1,0 +1,129 @@
+Fix the CampusGPT theme system so that:
+•	Dark mode is not forced 
+•	Light mode works again 
+•	Toggle button is visible in UI 
+•	Theme persists using localStorage 
+•	Works on both desktop and mobile 
+Maintain current premium UI.
+
+1. REMOVE FORCED DARK MODE (ROOT ISSUE)
+Search your project for:
+<html class="dark">
+or:
+document.documentElement.classList.add("dark")
+❌ REMOVE any hardcoded "dark" class.
+
+2. ADD PROPER THEME INITIALIZATION
+In your main entry file:
+React (main.tsx / main.jsx)
+Add this BEFORE render:
+const theme = localStorage.getItem("theme");
+
+if (theme === "dark") {
+  document.documentElement.classList.add("dark");
+} else if (theme === "light") {
+  document.documentElement.classList.remove("dark");
+} else {
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.classList.toggle("dark", prefersDark);
+}
+
+3. CREATE THEME TOGGLE COMPONENT
+Create reusable component:
+import { Sun, Moon } from "lucide-react";
+
+export default function ThemeToggle() {
+  const isDark = document.documentElement.classList.contains("dark");
+
+  const toggleTheme = () => {
+    const newTheme = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("theme", newTheme ? "dark" : "light");
+  };
+
+  return (
+    <button
+      onClick={toggleTheme}
+      className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:scale-105 transition"
+    >
+      {isDark ? (
+        <Sun className="w-5 h-5 text-yellow-400" />
+      ) : (
+        <Moon className="w-5 h-5 text-gray-700" />
+      )}
+    </button>
+  );
+}
+
+4. ADD TO UI (THIS IS WHY YOU DON’T SEE IT)
+Desktop (IMPORTANT)
+In your top-right header area:
+<div className="flex items-center gap-3">
+  <ThemeToggle />
+  <ProfileMenu />
+</div>
+
+Mobile Navbar
+<div className="lg:hidden flex justify-between items-center px-4 py-3">
+  <MenuButton />
+  <ThemeToggle />
+</div>
+
+5. FIX REACT STATE ISSUE (CRITICAL)
+Right now toggle won’t re-render automatically.
+Update component:
+import { useEffect, useState } from "react";
+
+export default function ThemeToggle() {
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("theme", newTheme ? "dark" : "light");
+    setIsDark(newTheme);
+  };
+
+  return (
+    <button
+      onClick={toggleTheme}
+      className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:scale-105 transition"
+    >
+      {isDark ? <Sun /> : <Moon />}
+    </button>
+  );
+}
+
+6. FIX LIGHT MODE VISIBILITY
+Right now your UI looks dark-only because colors are hardcoded.
+Replace:
+❌ bg-[#0b1220]
+❌ text-white
+WITH:
+bg-white dark:bg-[#0b1220]
+text-gray-900 dark:text-white
+
+7. FIX CARDS
+bg-white/80 dark:bg-white/5
+backdrop-blur-xl
+
+8. ADD TRANSITION (PREMIUM FEEL)
+* {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+9. WHY IT WAS NOT SHOWING
+Your issue came from:
+•	toggle component never added to layout ❌ 
+•	dark mode forced globally ❌ 
+•	no state update → React not re-rendering ❌ 
+
+10. EXPECTED RESULT
+After fix:
+✔ Toggle icon visible (top-right)
+✔ Click switches light ↔ dark
+✔ Theme persists
+✔ UI fully readable in both modes
+✔ Works on mobile + desktop

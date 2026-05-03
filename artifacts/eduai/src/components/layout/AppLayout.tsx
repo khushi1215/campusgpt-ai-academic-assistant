@@ -2,7 +2,7 @@ import { ReactNode, useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation, Redirect } from "wouter";
 import { AppSidebar } from "./Sidebar";
-import { MobileHeader } from "./Header";
+import { Header, MobileHeader } from "./Header";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
@@ -61,6 +61,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
           userName={user.name}
           onMenuClick={() => setSidebarOpen(true)}
         />
+        {/* Desktop header */}
+        <Header />
 
         {/* Page content */}
         <main className="flex-1 p-4 lg:p-8 bg-background/50 relative overflow-hidden">
