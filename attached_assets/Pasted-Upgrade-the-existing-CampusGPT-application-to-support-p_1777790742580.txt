@@ -1,0 +1,121 @@
+Upgrade the existing CampusGPT application to support password change functionality for ALL user roles: Student, Faculty, and Admin.
+
+Currently, only students have access to password change. Extend this feature consistently across the system with proper backend + frontend integration.
+
+--------------------------
+🔹 BACKEND CHANGES
+--------------------------
+
+1. Create a universal endpoint:
+
+POST /api/auth/change-password
+
+Request body:
+{
+  userId: string,
+  role: "student" | "faculty" | "admin",
+  currentPassword: string,
+  newPassword: string
+}
+
+2. Logic:
+- Identify table based on role:
+  - students
+  - faculty
+  - admins
+
+- Fetch user by Email/UserId
+- Compare currentPassword with stored password (bcrypt.compare)
+- If incorrect → return 401 "Invalid current password"
+- If correct → hash new password using bcrypt
+- Update password in DB
+
+3. Validation:
+- New password must be at least 6 characters
+- Prevent same password reuse
+
+4. Response:
+{
+  success: true,
+  message: "Password updated successfully"
+}
+
+--------------------------
+🔹 FRONTEND CHANGES
+--------------------------
+
+1. Add "Change Password" option in sidebar/profile section for:
+- Student
+- Faculty
+- Admin
+
+2. Create a reusable modal component:
+ChangePasswordModal.tsx
+
+Fields:
+- Current Password
+- New Password
+- Confirm New Password
+
+3. Validation:
+- All fields required
+- New password === Confirm password
+- Show inline error messages
+
+4. On submit:
+- Call /api/auth/change-password
+- Pass role dynamically from logged-in user context
+
+5. UI Feedback:
+- Success → Toast: "Password updated successfully"
+- Error → Toast: "Incorrect current password"
+
+--------------------------
+🔹 ROLE DETECTION
+--------------------------
+
+Use existing auth/session context:
+- user.role should determine:
+  - which table to hit
+  - what payload to send
+
+--------------------------
+🔹 UI PLACEMENT (IMPORTANT)
+--------------------------
+
+For consistency across all dashboards:
+
+📍 Sidebar bottom section (same place as Logout):
+- Add:
+   🔒 Change Password
+
+OR
+
+📍 Profile Page:
+- Add button: "Update Password"
+
+--------------------------
+🔹 SECURITY IMPROVEMENTS
+--------------------------
+
+- Always hash passwords (bcrypt)
+- Do NOT store plain text passwords
+- Mask password fields in UI
+- Add loading state during API call
+
+--------------------------
+🔹 OPTIONAL (HIGH IMPACT)
+--------------------------
+
+After password change:
+- Force logout OR
+- Refresh session securely
+
+--------------------------
+🔹 EXPECTED RESULT
+--------------------------
+
+✔ Students, Faculty, and Admin ALL can change password  
+✔ Same UI/UX across roles  
+✔ Secure password handling  
+✔ Fully functional (no placeholders)  

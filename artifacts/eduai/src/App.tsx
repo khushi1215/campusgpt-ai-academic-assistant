@@ -68,6 +68,9 @@ function Router() {
       <Route path="/faculty/courses">
         <ProtectedRoute allowedRoles={["faculty"]}><Courses /></ProtectedRoute>
       </Route>
+      <Route path="/faculty/profile">
+        <ProtectedRoute allowedRoles={["faculty"]}><Profile /></ProtectedRoute>
+      </Route>
 
       {/* Admin Routes */}
       <Route path="/admin/dashboard">
@@ -75,6 +78,9 @@ function Router() {
       </Route>
       <Route path="/admin/users">
         <ProtectedRoute allowedRoles={["admin"]}><AdminUsers /></ProtectedRoute>
+      </Route>
+      <Route path="/admin/profile">
+        <ProtectedRoute allowedRoles={["admin"]}><Profile /></ProtectedRoute>
       </Route>
 
       <Route component={NotFound} />

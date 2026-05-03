@@ -24,8 +24,8 @@ A full-stack AI-powered academic assistant web application for university studen
 3 roles with role-based access:
 
 1. **Student** — access to AI Chatbot, Summarizer, Courses, Academic Guidance, Career Guidance, Profile
-2. **Faculty** — access to AI Chatbot, Summarizer, Courses, Today's Timetable
-3. **Admin** — access to system stats, user management (add/remove students and faculty)
+2. **Faculty** — access to AI Chatbot, Summarizer, Courses, Today's Timetable, Profile (Change Password)
+3. **Admin** — access to system stats, user management (add/remove students and faculty), Profile (Change Password)
 
 ## Sample Credentials
 
@@ -41,7 +41,7 @@ A full-stack AI-powered academic assistant web application for university studen
 - Email: `Chiranjeev@lpu.in` / Password: `chiranjeev12211481`
 
 ### Faculty (role: faculty)
-- Email: `om.26121@lpu.co.in` / Password: `omprakash26121`
+- Email: `om.26121@lpu.co.in` / Password: `om26121`
 
 ### Admin (role: admin)
 - Email: `kshukla1215@gmail.com` / Password: `khushi1215`

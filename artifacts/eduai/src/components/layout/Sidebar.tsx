@@ -30,10 +30,12 @@ const NAV_ITEMS = {
     { title: "AI Chat", url: "/faculty/chat", icon: MessageSquare },
     { title: "Summarizer", url: "/faculty/summarizer", icon: FileText },
     { title: "Courses", url: "/faculty/courses", icon: BookOpen },
+    { title: "Profile", url: "/faculty/profile", icon: UserCircle },
   ],
   admin: [
     { title: "Dashboard", url: "/admin/dashboard", icon: LayoutDashboard },
     { title: "Manage Users", url: "/admin/users", icon: Users },
+    { title: "Profile", url: "/admin/profile", icon: UserCircle },
   ],
 };
 
