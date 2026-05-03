@@ -22,6 +22,7 @@ export * from "./chatMessageRole";
 export * from "./chatResponse";
 export * from "./classSlot";
 export * from "./course";
+export * from "./createAdminBody";
 export * from "./createFacultyBody";
 export * from "./createStudentBody";
 export * from "./currentUser";

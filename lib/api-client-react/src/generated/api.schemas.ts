@@ -235,6 +235,12 @@ export interface AllUsersResponse {
   admins: Admin[];
 }
 
+export interface CreateAdminBody {
+  name: string;
+  emailUserId: string;
+  password: string;
+}
+
 export interface DepartmentCount {
   department: string;
   count: number;

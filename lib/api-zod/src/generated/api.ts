@@ -460,6 +460,27 @@ export const GetAllUsersResponse = zod.object({
 });
 
 /**
+ * @summary Create a new admin (admin only)
+ */
+export const CreateAdminBody = zod.object({
+  name: zod.string(),
+  emailUserId: zod.string(),
+  password: zod.string(),
+});
+
+/**
+ * @summary Delete an admin by ID (admin only)
+ */
+export const DeleteAdminParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteAdminResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary Get system-wide stats for admin dashboard
  */
 export const GetAdminStatsResponse = zod.object({

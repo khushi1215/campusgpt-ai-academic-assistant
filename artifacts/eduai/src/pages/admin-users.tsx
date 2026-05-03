@@ -4,15 +4,17 @@ import {
   useDeleteStudent, useDeleteFaculty,
   useCreateStudent, useCreateFaculty,
   useAdminUpdateStudent, useUpdateFaculty,
+  useCreateAdmin, useDeleteAdmin,
 } from "@workspace/api-client-react";
 import type { Student, Faculty } from "@workspace/api-client-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trash2, UserPlus, Shield, Loader2, BookOpen, Pencil } from "lucide-react";
+import { Trash2, UserPlus, Shield, Loader2, BookOpen, Pencil, ShieldPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -59,6 +61,16 @@ interface FacultyForm {
 
 const defaultStudent: StudentForm = { regNo: "", name: "", emailUserId: "", password: "", department: "", cgpa: "", attendance: "" };
 const defaultFaculty: FacultyForm = { name: "", emailUserId: "", password: "", department: "", designation: "", classMon: "0", classTue: "0", classWed: "0", classThu: "0", classFri: "0" };
+
+interface AdminForm { name: string; emailUserId: string; password: string; }
+const defaultAdmin: AdminForm = { name: "", emailUserId: "", password: "" };
+function validateAdmin(f: AdminForm) {
+  const e: Partial<Record<keyof AdminForm, string>> = {};
+  if (!f.name.trim()) e.name = "Full name is required";
+  if (!f.emailUserId.trim()) e.emailUserId = "Email is required";
+  if (!f.password || f.password.length < 6) e.password = "Password must be at least 6 characters";
+  return e;
+}
 
 // ── Validation ──────────────────────────────────────────────────────────────
 function validateStudent(f: StudentForm, isEdit = false) {
@@ -336,21 +348,29 @@ export default function AdminUsers() {
   const { data, isLoading } = useGetAllUsers({ query: { queryKey: getGetAllUsersQueryKey() } });
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   const deleteStudentMutation = useDeleteStudent();
   const deleteFacultyMutation = useDeleteFaculty();
   const createStudentMutation = useCreateStudent();
   const createFacultyMutation = useCreateFaculty();
+  const createAdminMutation = useCreateAdmin();
+  const deleteAdminMutation = useDeleteAdmin();
 
   // Create modals
   const [studentModalOpen, setStudentModalOpen] = useState(false);
   const [facultyModalOpen, setFacultyModalOpen] = useState(false);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [newStudent, setNewStudent] = useState<StudentForm>(defaultStudent);
   const [newFaculty, setNewFaculty] = useState<FacultyForm>(defaultFaculty);
+  const [newAdmin, setNewAdmin] = useState<AdminForm>(defaultAdmin);
   const [studentErrors, setStudentErrors] = useState<Partial<Record<keyof StudentForm, string>>>({});
   const [facultyErrors, setFacultyErrors] = useState<Partial<Record<keyof FacultyForm, string>>>({});
+  const [adminErrors, setAdminErrors] = useState<Partial<Record<keyof AdminForm, string>>>({});
   const [studentTouched, setStudentTouched] = useState(false);
   const [facultyTouched, setFacultyTouched] = useState(false);
+  const [adminTouched, setAdminTouched] = useState(false);
 
   // Edit modals
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
@@ -367,6 +387,12 @@ export default function AdminUsers() {
     if (facultyTouched) setFacultyErrors(validateFaculty(updated));
   };
 
+  const updateNewAdmin = (field: keyof AdminForm, value: string) => {
+    const updated = { ...newAdmin, [field]: value };
+    setNewAdmin(updated);
+    if (adminTouched) setAdminErrors(validateAdmin(updated));
+  };
+
   const handleDeleteStudent = (id: number) => {
     if (!confirm("Delete this student?")) return;
     deleteStudentMutation.mutate({ id }, {
@@ -377,6 +403,14 @@ export default function AdminUsers() {
     if (!confirm("Delete this faculty member?")) return;
     deleteFacultyMutation.mutate({ id }, {
       onSuccess: () => { queryClient.invalidateQueries({ queryKey: getGetAllUsersQueryKey() }); toast({ title: "Faculty member deleted" }); }
+    });
+  };
+  const handleDeleteAdmin = (id: number) => {
+    if (!isAdmin) { toast({ title: "Only admins can perform this action", variant: "destructive" }); return; }
+    if (!confirm("Delete this admin account?")) return;
+    deleteAdminMutation.mutate({ id }, {
+      onSuccess: () => { queryClient.invalidateQueries({ queryKey: getGetAllUsersQueryKey() }); toast({ title: "Admin deleted" }); },
+      onError: (err) => toast({ title: "Delete failed", description: (err.data as any)?.error ?? "Unknown error", variant: "destructive" }),
     });
   };
 
@@ -420,6 +454,24 @@ export default function AdminUsers() {
         setFacultyModalOpen(false); setNewFaculty(defaultFaculty); setFacultyErrors({}); setFacultyTouched(false);
       },
       onError: (err) => toast({ title: "Error creating faculty", description: (err.data as any)?.error ?? "Unknown error", variant: "destructive" }),
+    });
+  };
+
+  const handleCreateAdmin = () => {
+    if (!isAdmin) { toast({ title: "Only admins can perform this action", variant: "destructive" }); return; }
+    setAdminTouched(true);
+    const errs = validateAdmin(newAdmin);
+    setAdminErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    createAdminMutation.mutate({
+      createAdminBody: { name: newAdmin.name.trim(), emailUserId: newAdmin.emailUserId.trim(), password: newAdmin.password }
+    }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetAllUsersQueryKey() });
+        toast({ title: "Admin created successfully" });
+        setAdminModalOpen(false); setNewAdmin(defaultAdmin); setAdminErrors({}); setAdminTouched(false);
+      },
+      onError: (err) => toast({ title: "Error creating admin", description: (err.data as any)?.error ?? "Unknown error", variant: "destructive" }),
     });
   };
 
@@ -550,6 +602,53 @@ export default function AdminUsers() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+
+          {/* Add Admin — visible to admins only */}
+          {isAdmin && (
+            <Dialog open={adminModalOpen} onOpenChange={(open) => {
+              setAdminModalOpen(open);
+              if (!open) { setNewAdmin(defaultAdmin); setAdminErrors({}); setAdminTouched(false); }
+            }}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="gap-2 shadow-sm border-primary/30 text-primary hover:bg-primary/10"><ShieldPlus className="h-4 w-4" /> Add Admin</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden rounded-3xl border-border/50">
+                <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100 dark:from-amber-950/60 dark:via-orange-950/60 dark:to-amber-900/60 px-6 pt-6 pb-4 border-b border-border/30">
+                  <DialogHeader>
+                    <DialogTitle className="text-xl font-heading font-bold text-amber-900 dark:text-white">Add New Admin</DialogTitle>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">Create a new administrator account with full system access.</p>
+                  </DialogHeader>
+                </div>
+                <div className="grid gap-4 p-6">
+                  <div className="grid gap-1.5">
+                    <Label className={labelClass}>Full Name *</Label>
+                    <Input className={inputClass} placeholder="e.g. Priya Sharma" value={newAdmin.name} onChange={e => updateNewAdmin("name", e.target.value)} />
+                    <FieldError msg={adminErrors.name} />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label className={labelClass}>Email *</Label>
+                    <Input className={inputClass} type="email" placeholder="e.g. admin@lpu.in" value={newAdmin.emailUserId} onChange={e => updateNewAdmin("emailUserId", e.target.value)} />
+                    <FieldError msg={adminErrors.emailUserId} />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label className={labelClass}>Password *</Label>
+                    <Input className={inputClass} type="password" placeholder="Minimum 6 characters" value={newAdmin.password} onChange={e => updateNewAdmin("password", e.target.value)} />
+                    <FieldError msg={adminErrors.password} />
+                  </div>
+                  <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 rounded-xl p-3 text-xs text-amber-700 dark:text-amber-400">
+                    <Shield className="h-4 w-4 shrink-0" />
+                    This account will have full admin privileges including user management.
+                  </div>
+                </div>
+                <DialogFooter className="px-6 pb-6 pt-0 gap-2">
+                  <Button variant="outline" className="rounded-xl" onClick={() => setAdminModalOpen(false)}>Cancel</Button>
+                  <Button className="rounded-xl shadow-md shadow-primary/20 px-6" onClick={handleCreateAdmin} disabled={createAdminMutation.isPending}>
+                    {createAdminMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Create Admin
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
       </div>
 
@@ -668,16 +767,37 @@ export default function AdminUsers() {
                         <TableHead>Name</TableHead>
                         <TableHead>Email/ID</TableHead>
                         <TableHead>Role</TableHead>
+                        {isAdmin && <TableHead className="text-right">Actions</TableHead>}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {data?.admins.map(a => (
                         <TableRow key={a.id}>
-                          <TableCell className="font-medium flex items-center gap-2"><Shield className="h-4 w-4 text-primary" /> {a.name}</TableCell>
+                          <TableCell className="font-medium">
+                            <div className="flex items-center gap-2">
+                              <Shield className="h-4 w-4 text-primary" /> {a.name}
+                            </div>
+                          </TableCell>
                           <TableCell>{a.emailUserId}</TableCell>
                           <TableCell><Badge className="bg-primary/20 text-primary border-none">{a.role}</Badge></TableCell>
+                          {isAdmin && (
+                            <TableCell className="text-right">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleDeleteAdmin(a.id)}
+                                className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                disabled={deleteAdminMutation.isPending}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </TableCell>
+                          )}
                         </TableRow>
                       ))}
+                      {data?.admins.length === 0 && (
+                        <TableRow><TableCell colSpan={isAdmin ? 4 : 3} className="text-center py-8 text-muted-foreground">No admins found.</TableCell></TableRow>
+                      )}
                     </TableBody>
                   </Table>
                 </div>

@@ -1,0 +1,115 @@
+Update CampusGPT to implement strict role-based access control (RBAC) so that only users with role = "admin" can add new admins.
+
+Maintain current UI/UX; only adjust permissions, routes, and conditional rendering.
+
+1. Define Roles (Single Source of Truth)
+
+Ensure all users have a role field:
+
+type Role = "student" | "faculty" | "admin";
+
+On login, return role in response and store it (context / state):
+
+{
+  "id": "...",
+  "name": "...",
+  "email": "...",
+  "role": "admin"
+}
+2. Backend — Protect Admin Creation Endpoint
+Route
+POST /api/admins
+Add Middleware: requireAdmin
+// middleware/requireAdmin.ts
+export function requireAdmin(req, res, next) {
+  const user = req.user; // set by auth middleware (JWT/session)
+
+  if (!user || user.role !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+
+  next();
+}
+Apply to route
+app.post("/api/admins", requireAuth, requireAdmin, async (req, res) => {
+  // create admin logic
+});
+3. Backend — Validate Payload
+
+Ensure only admins can create admins and email is unique:
+
+const { name, email, password } = req.body;
+
+if (!name || !email || !password) {
+  return res.status(400).json({ message: "Missing required fields" });
+}
+
+// hash password
+const hashed = await bcrypt.hash(password, 10);
+
+// insert into admins table
+4. Frontend — Hide Admin Creation UI for Non-Admins
+
+In Manage Users → Admins tab:
+
+Show "Add Admin" button ONLY if:
+{currentUser.role === "admin" && (
+  <Button>Add Admin</Button>
+)}
+5. Protect Route Access (Frontend)
+
+If someone manually navigates:
+
+/admin/create
+
+Add guard:
+
+if (user.role !== "admin") {
+  return <Navigate to="/dashboard" />;
+}
+6. Disable Actions for Non-Admins
+
+Ensure:
+
+Students cannot see admin tab
+Faculty cannot see admin tab
+Only admins can:
+add admins
+delete admins
+edit admins
+7. Database Safety (Important)
+
+Admins table:
+
+admins
+--------
+id
+name
+email (unique)
+password (hashed)
+created_at
+
+Never allow:
+
+duplicate emails
+plain-text passwords
+8. Optional UX Improvement (Recommended)
+
+If non-admin tries restricted action:
+
+Show toast:
+
+"Only admins can perform this action"
+9. Extra Security Layer (Best Practice)
+
+Even if UI is hidden, backend must still block.
+
+NEVER rely only on frontend checks.
+
+10. Expected Result
+
+✔ Only admins can add new admins
+✔ Button visible only for admins
+✔ API secured against unauthorized access
+✔ No accidental admin creation
+✔ Clean role-based system

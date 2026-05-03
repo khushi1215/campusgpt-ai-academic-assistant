@@ -19,6 +19,7 @@ import type {
 import type {
   AcademicGuidanceBody,
   AcademicGuidanceResponse,
+  Admin,
   AdminStats,
   AdminUpdateFacultyBody,
   AdminUpdateStudentBody,
@@ -29,6 +30,7 @@ import type {
   ChatMessageBody,
   ChatResponse,
   Course,
+  CreateAdminBody,
   CreateFacultyBody,
   CreateStudentBody,
   CurrentUser,
@@ -2144,6 +2146,176 @@ export function useGetAllUsers<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Create a new admin (admin only)
+ */
+export const getCreateAdminUrl = () => {
+  return `/api/admin/admins`;
+};
+
+export const createAdmin = async (
+  createAdminBody: CreateAdminBody,
+  options?: RequestInit,
+): Promise<Admin> => {
+  return customFetch<Admin>(getCreateAdminUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createAdminBody),
+  });
+};
+
+export const getCreateAdminMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdmin>>,
+    TError,
+    { data: BodyType<CreateAdminBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdmin>>,
+  TError,
+  { data: BodyType<CreateAdminBody> },
+  TContext
+> => {
+  const mutationKey = ["createAdmin"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdmin>>,
+    { data: BodyType<CreateAdminBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdmin(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdmin>>
+>;
+export type CreateAdminMutationBody = BodyType<CreateAdminBody>;
+export type CreateAdminMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a new admin (admin only)
+ */
+export const useCreateAdmin = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdmin>>,
+    TError,
+    { data: BodyType<CreateAdminBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAdmin>>,
+  TError,
+  { data: BodyType<CreateAdminBody> },
+  TContext
+> => {
+  return useMutation(getCreateAdminMutationOptions(options));
+};
+
+/**
+ * @summary Delete an admin by ID (admin only)
+ */
+export const getDeleteAdminUrl = (id: number) => {
+  return `/api/admin/admins/${id}`;
+};
+
+export const deleteAdmin = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteAdminUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteAdminMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdmin>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAdmin>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteAdmin"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAdmin>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAdmin(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAdmin>>
+>;
+
+export type DeleteAdminMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete an admin by ID (admin only)
+ */
+export const useDeleteAdmin = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdmin>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAdmin>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteAdminMutationOptions(options));
+};
 
 /**
  * @summary Get system-wide stats for admin dashboard
