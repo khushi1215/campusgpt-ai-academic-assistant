@@ -1,12 +1,29 @@
 # CampusGPT — AI-Powered Academic Assistant
 
-> A full-stack, role-based AI academic assistant built for university students, faculty, and administrators.
+**A full-stack, role-based AI academic assistant built for university students, faculty, and administrators.**
+
+![React](https://img.shields.io/badge/Frontend-React%2019-61DAFB)
+![Express](https://img.shields.io/badge/Backend-Express%205-black)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
+![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6)
+![OpenAI](https://img.shields.io/badge/AI-GPT--4o--mini-412991)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
+
+CampusGPT brings AI-powered tools directly into the academic workflow of a university. Students get personalized AI guidance, faculty manage their schedules, and admins oversee the platform — all through a unified interface with a glassmorphism dark/light theme.
 
 ---
 
-## Overview
+## ✨ Highlights
 
-CampusGPT is a production-ready web application that brings AI-powered tools directly into the academic workflow of a university. Students get personalized AI guidance, faculty manage their schedules, and admins oversee the platform — all through a unified, beautifully designed interface with a glassmorphism dark/light theme.
+- 🎭 **Three full role systems, one platform** — Student, Faculty, and Admin each get a distinct, protected experience, not a single generic dashboard
+- 🤖 **Four real AI features** — contextual chatbot, text summarizer, academic guidance, and career guidance, all backed by GPT-4o-mini
+- 🔐 **Production-grade auth** — JWT + bcrypt, role-based route protection on both frontend and backend, and a real OTP-based password reset flow via Gmail SMTP (not a mock)
+- 🧩 **True full-stack architecture** — React 19 + Vite frontend, Express 5 API, PostgreSQL via Drizzle ORM, OpenAPI-driven type generation end-to-end
+- 📐 **API-first design** — OpenAPI spec drives auto-generated React Query hooks and Zod schemas via Orval, so frontend and backend types never drift
+
+## Why I Built This
+
+Most student projects stop at a single role or a single feature. I wanted to build something closer to how a real institutional platform is actually architected: multiple user roles with genuinely different permissions, a type-safe contract between frontend and backend (via OpenAPI codegen), and AI features integrated as real product functionality — not a one-off script.
 
 ---
 
@@ -72,8 +89,6 @@ campusgpt/
 │   └── api-zod/          # Generated Zod schemas
 └── scripts/              # Utility scripts
 ```
-
----
 
 ## Database Schema
 
@@ -145,16 +160,16 @@ All AI features call OpenAI GPT-4o-mini through Replit's AI Integrations proxy (
 
 ## Screenshots
 
-> _Add screenshots here after deployment_
+> Screenshots pending — to be added after deployment. Current build is verified locally via the setup steps below.
 
 | Screen | Preview |
 |---|---|
-| Login Page | _(screenshot)_ |
-| Student Dashboard | _(screenshot)_ |
-| AI Chatbot | _(screenshot)_ |
-| Summarizer | _(screenshot)_ |
-| Academic Guidance | _(screenshot)_ |
-| Admin Dashboard | _(screenshot)_ |
+| Login Page | _(coming soon)_ |
+| Student Dashboard | _(coming soon)_ |
+| AI Chatbot | _(coming soon)_ |
+| Summarizer | _(coming soon)_ |
+| Academic Guidance | _(coming soon)_ |
+| Admin Dashboard | _(coming soon)_ |
 
 ---
 
